@@ -195,14 +195,17 @@ a { color: var(--link); }
 .tag.prov { font-size: 9px; padding: 0 3px; vertical-align: 1px; }
 
 .clocks { display: flex; gap: 12px; margin-left: auto; flex: none; color: var(--muted); font-size: var(--fs-s); }
-/* Bei 1280–1500 px Breite Platz für die Befehlszeile schaffen */
+/* Bei 1280–1500 px Breite: Knopf-Beschriftungen behalten (Einsteiger), dafür weniger Uhren */
 @media (max-width: 1500px) {
   .brand-name { display: none; }
-  .wt-label { display: none; }
-}
-@media (max-width: 1360px) {
   .clocks { gap: 8px; }
   .clocks > span:nth-child(n + 3) { display: none; }
+}
+@media (max-width: 1360px) {
+  .clocks > span:nth-child(n + 2) { display: none; }
+}
+@media (max-width: 1240px) {
+  .wt-label { display: none; }
 }
 .clocks b { color: var(--value); font-weight: 500; margin-left: 4px; }
 .clock-open b { color: var(--up); }
@@ -565,6 +568,8 @@ table.t { width: 100%; border-collapse: collapse; }
 
 .link-row { display: block; width: 100%; text-align: left; background: transparent; border: 0; padding: 3px 0; color: var(--value); cursor: pointer; }
 .link-row:hover { color: var(--label); }
+.linklike { background: none; border: 0; padding: 0; font: inherit; color: var(--label); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.linklike:hover { color: var(--value); }
 .tool.pinned { color: var(--key); }
 .has-tip { text-decoration: underline dotted rgba(143, 143, 143, 0.6); text-underline-offset: 3px; cursor: help; }
 .field.invalid { border-color: var(--down); color: var(--down); }

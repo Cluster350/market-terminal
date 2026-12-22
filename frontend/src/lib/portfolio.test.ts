@@ -63,6 +63,16 @@ describe("CSV", () => {
     expect(parseCsv(csv).positions[0]).toMatchObject({ ticker: "SAP.XETRA", quantity: 12.5, cost: 182.25, opened: "2024-03-15" });
   });
 
+  it("nimmt die Kasse mit Basiswährung mit und liest sie wieder ein", () => {
+    const p: Portfolio = { version: 1, base: "EUR", benchmark: null, cash: 8000.5, updated: null, sample: false, positions: [pos("SAP.XETRA", 10, 100, null)] };
+    const csv = toCsv(p);
+    expect(csv.split("\r\n")[2]).toBe("Kasse;8000,5;;;Basiswährung des Depots;EUR");
+    const r = parseCsv(csv);
+    expect(r.cash).toEqual({ amount: 8000.5, currency: "EUR" });
+    expect(r.positions).toHaveLength(1);
+    expect(r.errors).toHaveLength(0);
+  });
+
   it("liest in kommagetrennten Zeilen den Punkt als Dezimalzeichen (150.125 war 150125)", () => {
     const r = parseCsv("Ticker,Quantity,Price\nNWND US,1.500,150.125\nSAP GR,10,99.5");
     expect(r.positions[0]).toMatchObject({ ticker: "NWND.US", quantity: 1.5, cost: 150.125 });

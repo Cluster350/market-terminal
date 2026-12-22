@@ -203,6 +203,8 @@ export interface CsvResult {
   errors: string[];
   /** Zeilennummern je Ticker (für Meldungen beim Übernehmen) */
   lines: Record<string, number[]>;
+  /** Zeile „Kasse; Betrag; …; Währung“ aus dem eigenen Export */
+  cash?: { amount: number; currency: string | null };
 }
 
 /**
@@ -214,11 +216,18 @@ export function parseCsv(text: string): CsvResult {
   const errors: string[] = [];
   const where: Record<string, number[]> = {};
   let positions: Position[] = [];
+  let cash: CsvResult["cash"];
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   lines.forEach((line, n) => {
     const sep = line.includes(";") ? ";" : line.includes("\t") ? "\t" : ",";
     const cells = line.split(sep).map((c) => c.trim().replace(/^"(.*)"$/, "$1"));
     if (n === 0 && /ticker|symbol|wertpapier|isin|name/i.test(cells[0])) return; // Kopfzeile
+    if (/^kasse$/i.test(cells[0] ?? "")) {
+      const amount = parseNumber(cells[1] ?? "", sep === ",");
+      if (amount === null) errors.push(`Zeile ${n + 1}: Kassenbetrag „${cells[1] ?? ""}“ nicht erkannt.`);
+      else cash = { amount, currency: /^[A-Za-z]{3}$/.test(cells[5] ?? "") ? cells[5].toUpperCase() : null };
+      return;
+    }
     const ticker = normalizeTicker(cells[0] ?? "");
     const qty = parseNumber(cells[1] ?? "", sep === ",");
     if (!ticker) {
@@ -247,7 +256,7 @@ export function parseCsv(text: string): CsvResult {
     positions = mergePosition(positions, pos).positions;
     (where[ticker] ??= []).push(n + 1);
   });
-  return { positions, errors, lines: where };
+  return { positions, errors, lines: where, cash };
 }
 
 const csvNum = (x: number | null) => (x === null ? "" : String(x).replace(".", ","));
@@ -258,5 +267,7 @@ const deDate = (iso: string | null) => (iso ? `${iso.slice(8, 10)}.${iso.slice(5
 export function toCsv(p: Portfolio): string {
   const head = "Ticker;Stück;Einstandskurs;Kaufdatum;Notiz;Währung";
   const rows = p.positions.map((x) => [displayTicker(x.ticker), csvNum(x.quantity), csvNum(x.cost), deDate(x.opened), x.note.replace(/[;\r\n]/g, " "), x.currency ?? ""].join(";"));
-  return [head, ...rows].join("\r\n") + "\r\n";
+  // Kasse in der Basiswährung als eigene Zeile – „Depot ersetzen“ übernimmt sie wieder
+  const cash = `Kasse;${csvNum(p.cash ?? 0)};;;Basiswährung des Depots;${p.base}`;
+  return [head, ...rows, cash].join("\r\n") + "\r\n";
 }

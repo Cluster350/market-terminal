@@ -155,7 +155,7 @@ export interface View {
 
 export const VIEWS: Record<string, View> = {
   welt: { label: "Welt", zoom: 1.15 },
-  europa: { label: "Europa", center: [14, 53], zoom: 4.6, members: ["DEU", "FRA", "GBR", "ITA", "ESP", "NLD", "BEL", "AUT", "CHE", "SWE", "NOR", "DNK", "FIN", "POL", "PRT", "GRC", "IRL"] },
+  europa: { label: "Europa", center: [14, 53], zoom: 4.6, members: ["DEU", "FRA", "GBR", "ITA", "ESP", "NLD", "BEL", "AUT", "CHE", "SWE", "NOR", "DNK", "FIN", "POL", "PRT", "GRC", "IRL", "TUR"] },
   amerika: { label: "Amerika", center: [-80, 12], zoom: 1.9, members: ["USA", "CAN", "MEX", "BRA", "ARG", "CHL"] },
   asien: { label: "Asien/Pazifik", center: [118, 8], zoom: 2.1, members: ["JPN", "CHN", "IND", "KOR", "TWN", "IDN", "AUS", "NZL"] },
 };

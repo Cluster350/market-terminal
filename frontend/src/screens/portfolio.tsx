@@ -29,6 +29,8 @@ import {
 import { useHedge } from "../lib/forwards";
 import { useExampleTickers } from "../lib/queries";
 import type { ScreenProps } from "./types";
+import { useCsvExport } from "../lib/exporter";
+import { useWorkspace } from "../state/workspace";
 
 const EChart = lazy(() => import("../components/EChart"));
 
@@ -175,11 +177,17 @@ function ImportBox({ portfolio, onDone, save, busy }: { portfolio: Portfolio; on
     let positions = mode === "replace" ? [] : portfolio.positions;
     for (const p of ok) positions = mergePosition(positions, p).positions;
     if (positions.length > 200) return onDone("Höchstens 200 Positionen.");
-    // „Depot ersetzen“ ersetzt auch die Kasse (früher blieb die Kasse des Musterdepots stehen)
-    const next = mode === "replace" ? { ...portfolio, positions, cash: 0 } : { ...portfolio, positions };
+    // „Depot ersetzen“ ersetzt auch die Kasse (früher blieb die Kasse des Musterdepots stehen); eine Kassenzeile
+    // aus dem eigenen Export wird übernommen, wenn sie in der Basiswährung des Depots ist
+    const c = parsed.cash;
+    const cashOk = !!c && (!c.currency || c.currency === portfolio.base);
+    const next = mode === "replace" ? { ...portfolio, positions, cash: cashOk ? c!.amount : 0 } : { ...portfolio, positions };
     if (await save(next)) {
       const parts = [`${ok.length} Positionen übernommen`];
-      if (mode === "replace" && portfolio.cash) parts.push("Kasse auf 0 gesetzt");
+      if (mode === "replace" && cashOk) parts.push(`Kasse ${fmt(c!.amount, 0)} ${portfolio.base} übernommen`);
+      else if (mode === "replace" && c) parts.push(`Kasse auf 0 gesetzt (Kassenzeile in ${c.currency}, Depot in ${portfolio.base})`);
+      else if (mode === "replace" && portfolio.cash) parts.push("Kasse auf 0 gesetzt");
+      else if (c) parts.push("Kassenzeile beim Hinzufügen nicht übernommen");
       if (skipped.length) parts.push(`übersprungen (unbekannter Ticker): ${skipped.join(", ")}`);
       onDone(parts.join(" · ") + ".");
     }
@@ -267,9 +275,22 @@ export function hedgeImpact(slices: { key: string; weight: number }[], base: str
 function HedgeBox({ base, slices }: { base: string; slices: { key: string; weight: number; value: number }[] }) {
   const foreign = slices.filter((s) => s.key !== base && /^[A-Z]{3}$/.test(s.key) && s.weight > 0.5);
   const q = useHedge(base, foreign.map((s) => s.key), foreign.length > 0);
-  if (!foreign.length || !q.data?.rows.length) return null;
-  const by = Object.fromEntries(q.data.rows.map((r) => [r.currency, r.hedge1yPa]));
+  const ws = useWorkspace();
+  const by: Record<string, number | null> = Object.fromEntries((q.data?.rows ?? []).map((r) => [r.currency, r.hedge1yPa]));
   const total = hedgeImpact(foreign, base, by);
+  useCsvExport(() =>
+    foreign.length && q.data?.rows.length
+      ? [{
+          title: `Währungsabsicherung in ${base} (Devisentermin, 1 Jahr, % p. a.)`,
+          columns: ["Währung", "Anteil am Depot %", "Absicherung % p. a.", "Wirkung aufs Depot % p. a."],
+          rows: [
+            ...foreign.map((s) => [s.key, s.weight, by[s.key] ?? null, by[s.key] !== null && by[s.key] !== undefined ? (s.weight / 100) * by[s.key]! : null]),
+            ["Alles absichern", null, null, total],
+          ],
+        }]
+      : [],
+  );
+  if (!foreign.length || !q.data?.rows.length) return null;
   return (
     <div style={{ padding: "0 10px 8px" }}>
       <div className="section-title" title={explain("Absicherungskosten")}>Währungsabsicherung (Devisentermin, 1 Jahr)</div>
@@ -281,7 +302,10 @@ function HedgeBox({ base, slices }: { base: string; slices: { key: string; weigh
         ))}
         {total !== null && (
           <span className="small muted">
-            Alles absichern: <span className={tone(total, 2)}>{fmtPct(total, 2)}</span> des Depots pro Jahr · Details in FWD
+            Alles absichern: <span className={tone(total, 2)}>{fmtPct(total, 2)}</span> des Depots pro Jahr ·{" "}
+            <button type="button" className="linklike" onClick={() => ws.runFn("FWD", null)} title="Devisentermin-Rechner FWD öffnen">
+              Details in FWD
+            </button>
           </span>
         )}
       </div>
@@ -313,6 +337,7 @@ export function PORT(_: ScreenProps) {
     if (!draft || !p) return;
     const { position, error: err } = readDraft(draft, examples);
     if (!position) return setFormError(err ?? null);
+    if (position.opened && position.opened > new Date().toISOString().slice(0, 10) && !window.confirm(`Kaufdatum ${fmtDate(position.opened)} liegt in der Zukunft. Trotzdem so speichern?`)) return;
     // Plausibilität: Einstand weit weg vom aktuellen Kurs (Tippfehler, Pence statt Pfund, Kurs vor einem Split)
     if (position.cost) {
       const last = await api.quotes([position.ticker]).then((qs) => qs[0]?.last ?? null, () => null);

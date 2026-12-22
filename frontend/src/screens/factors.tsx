@@ -88,13 +88,31 @@ function intradayOption(o: FactorOverview, view: View, sets: (Intraday | undefin
       lineStyle: { width: 2, color: FACTOR_COLORS.market }, itemStyle: { color: FACTOR_COLORS.market },
     });
   }
+  // Handelszeiten aneinandergereiht (Kategorie-Achse): Nächte und Wochenenden werden nicht als lange Geraden gezeichnet
+  const times = Array.from(new Set(series.flatMap((x) => (x.data as [number, number][]).map((p) => p[0])))).sort((a, b) => a - b);
+  const pos = new Map(times.map((t, i) => [t, i]));
+  for (const x of series) {
+    const row: (number | null)[] = times.map(() => null);
+    for (const [t, v] of x.data as [number, number][]) row[pos.get(t)!] = v;
+    x.data = row;
+    x.connectNulls = true;
+  }
+  const two = (n: number) => String(n).padStart(2, "0");
+  const lab = (t: number, withDay: boolean) => {
+    const d = new Date(t);
+    return `${withDay ? `${two(d.getDate())}.${two(d.getMonth() + 1)}. ` : ""}${two(d.getHours())}:${two(d.getMinutes())}`;
+  };
+  const multiDay = times.length > 1 && new Date(times[0]).toDateString() !== new Date(times[times.length - 1]).toDateString();
   return {
     animation: false,
     grid: { left: 46, right: 12, top: 46, bottom: 22 },
     // alle Linien auf einen Blick (nicht blättern); breitere Symbole, damit Strichelung erkennbar ist
     legend: { type: "plain", top: 0, textStyle: { color: "#8f8f8f", fontSize: 10 }, itemWidth: 22, itemHeight: 6, itemGap: 8 },
     tooltip: { ...TOOLTIP, trigger: "axis", valueFormatter: (v: number) => (isNum(v) ? fmt(v, 2) : DASH) },
-    xAxis: { type: "time", ...AXIS, axisLabel: { ...AXIS.axisLabel, hideOverlap: true } },
+    xAxis: {
+      type: "category", data: times.map((t) => lab(t, multiDay)), boundaryGap: false, ...AXIS,
+      axisLabel: { ...AXIS.axisLabel, hideOverlap: true },
+    },
     yAxis: { type: "value", scale: true, ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (v: number) => fmt(v, 1) } },
     series,
   };

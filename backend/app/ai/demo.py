@@ -337,6 +337,10 @@ _FC_IND = (("inflation", "inflation"), ("teuerung", "inflation"), ("arbeitslos",
            ("schulden", "schulden"), ("realzins", "realzins"))
 _RATES = re.compile(r"zinskurve|\bkurve|\brendite|staatsanleihe|anleihen|\bbund|treasur|1y1y|5y5y|eingepreist|preist .*(fed|ezb|notenbank|zins)|steilheit|zinsen")
 
+_ADVICE = re.compile(r"soll(te)? ich .*(kaufen|verkaufen|halten|einsteigen|aussteigen|investieren)|lohnt (es )?sich|empfiehl|empfehl|kaufempfehlung|(kaufen|verkaufen) oder|was würdest du")
+ADVICE_NOTE = ("Hinweis: Das Terminal gibt keine Anlageberatung und keine Kauf- oder Verkaufsempfehlungen. "
+               "Hier die Fakten, die bei der eigenen Entscheidung helfen können:")
+
 DEMO_HINT = (
     "Die Demo-KI versteht nur einfache Fragen: zu einem Wertpapier („Wie steht NWND?“, „Kennzahlen von NRDW GR“, "
     "„Was preisen die Optionen für NWND ein?“), zu Terminen („Welche Termine stehen heute an?“), zu den größten Bewegungen, "
@@ -355,6 +359,12 @@ def _dmy(iso: Optional[str]) -> str:
 _TIMING = {"BeforeMarket": "vor Eröffnung", "AfterMarket": "nach Börsenschluss"}
 
 
+def _plausible(word: str, hit) -> bool:
+    w = word.lower()
+    code = hit.ticker.split(".")[0].lower()
+    return code == w or any(part.startswith(w) for part in re.findall(r"[a-zäöüß0-9&\-]+", (hit.name or "").lower()))
+
+
 async def _find_ticker(t: Terminal, question: str, active: Optional[str]) -> Optional[str]:
     # 1. Terminal-Schreibweise (NWND US, SAP GR, DAX Index) oder EODHD-Format
     m = re.search(r"\b([A-Z0-9]{1,8}(?:[.\s](?:US|GR|GY|LN|FP|NA|SW|IM|SM|JT|HK|XETRA|LSE|PA|AS|INDX|Index|Curncy|Govt|Comdty)))\b", question)
@@ -368,7 +378,9 @@ async def _find_ticker(t: Terminal, question: str, active: Optional[str]) -> Opt
     words.sort(key=lambda w: (not w.isupper(), not w[:1].isupper()))
     for w in words[:4]:
         hits = await t.search(w, 1)
-        if hits:
+        # nur echte Treffer: Kürzel oder ein Wort des Namens beginnt mit dem Suchwort (sonst fand „Wetter“ irgendeine
+        # Firma und die Demo-KI antwortete mit deren Kurs auf eine ganz andere Frage)
+        if hits and _plausible(w, hits[0]):
             return hits[0].ticker
     # 3. Frage bezieht sich auf das aktive Wertpapier („Wie ist die Aktie bewertet?“)
     if active and _ABOUT_SECURITY.search(question.lower()):
@@ -391,6 +403,8 @@ async def ask(t: Terminal, req: AskRequest) -> AskResult:
         return res
 
     lines: list[str] = []
+    if _ADVICE.search(q):
+        lines.append(ADVICE_NOTE)
     if _FORECAST.search(q) and not _OPTIONS.search(q):
         if re.search(r"schwankung|volatil", q):
             ticker = await _find_ticker(t, req.question, req.ticker) or req.ticker  # sonst das aktive Wertpapier
@@ -544,7 +558,7 @@ async def ask(t: Terminal, req: AskRequest) -> AskResult:
     else:
         ticker = await _find_ticker(t, req.question, req.ticker)
         if ticker is None:
-            return AskResult(answer=DEMO_HINT, engine="demo", model=DEMO_MODEL, steps=0, seconds=round(time.monotonic() - started, 1))
+            return AskResult(answer="\n\n".join([*lines, DEMO_HINT]), engine="demo", model=DEMO_MODEL, steps=0, seconds=round(time.monotonic() - started, 1))
         k = await call("kurs", {"ticker": ticker})
         if "fehler" in k:
             return AskResult(answer=f"{k['fehler']}\n\n{DEMO_HINT}", trace=trace, engine="demo", model=DEMO_MODEL, steps=len(trace),

@@ -104,7 +104,9 @@ Wert, Gewicht und Gewinn/Verlust sowie die Aufteilung nach Branchen, Ländern un
   Gibt es den Wert schon, werden Stück und Durchschnittskurs zusammengeführt. Negative Stückzahl
   = Leerverkauf. ✎ bearbeitet, ✕ löscht eine Position.
 - **Import**: Liste einfügen, eine Zeile je Position (`SAP GR; 20; 182,50; 15.03.2024`), auch
-  direkt aus Excel kopiert. **Export CSV** speichert das Depot als Datei für Excel.
+  direkt aus Excel kopiert. **Export CSV** speichert das Depot als Datei für Excel – mit
+  einer letzten Zeile „Kasse; Betrag; …; Basiswährung“. Beim Einlesen mit „Depot ersetzen“ wird die Kasse daraus
+  übernommen (wenn sie in der Basiswährung des Depots ist).
 - **Basis** wählt die Währung für alle Beträge (EUR, USD, CHF, GBP); Kurse in anderen Währungen
   werden umgerechnet. Mit Kaufdatum zählt das Ergebnis den Währungseffekt seit dem Kauf mit.
 - **Kasse**: Bargeld bzw. Verrechnungskonto in Basiswährung.
@@ -715,6 +717,8 @@ Datei (z. B. `GP-QBIT.US-2026-11-08.csv`); **Umschalt + Klick** legt es stattdes
   „… Einheit“, wenn sie je Zeile wechselt (z. B. Kurse in EUR, USD, CHF).
 - **Tabellen und Kennzahlen** werden so übernommen, wie sie sichtbar sind (Sortierung, Filter);
   Minicharts und Knöpfe fallen weg. Mehrere Tabellen stehen untereinander, jeweils mit Überschrift.
+  Auch die Kennzahl-Kacheln oben im Fenster (Depotwert, Schwankung, VaR …) und die Aufteilungs-Balken
+  (Branchen, Länder, Währungen) kommen mit; PORT zusätzlich die Währungsabsicherung.
 - **Diagramme liefern ihre Rohdaten mit:**
 
 | Fenster | Zusätzlich in der Datei |

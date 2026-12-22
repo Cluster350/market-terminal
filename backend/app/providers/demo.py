@@ -2061,6 +2061,28 @@ class DemoProvider:
             return d.month in (1, 4, 7, 10) and DemoProvider._matches(("dom", rule[1]), d)
         return False
 
+    _HOLIDAY_GROUP = {"US": "us", "DE": "eu", "EU": "eu", "GB": "lse", "JP": "asia", "CN": "asia"}
+
+    @classmethod
+    def _is_release(cls, rule: tuple, d: dt.date, country: str) -> bool:
+        """Erscheint die Statistik am Tag ``d``? Fällt der Regeltermin auf einen Feiertag des Landes
+        (Neujahr, Weihnachten, Karfreitag …), erscheint sie am nächsten Werktag."""
+        group = cls._HOLIDAY_GROUP.get(country, "fx")
+
+        def off(x: dt.date) -> bool:
+            return x.weekday() >= 5 or x in holidays(group, x.year)
+
+        if off(d):
+            return False
+        x = d
+        for _ in range(7):
+            if cls._matches(rule, x):
+                return True
+            x -= dt.timedelta(days=1)
+            if not off(x):  # ein Werktag davor: dessen Termine bleiben dort
+                return False
+        return False
+
     _LAG: dict[str, int] = {
         "Consumer Confidence": 0, "Michigan Consumer Sentiment": 0, "Ifo Business Climate": 0,
         "ZEW Economic Sentiment": 0, "Inflation Rate YoY Prel": 0, "Unemployment Change": 0,
@@ -2139,7 +2161,7 @@ class DemoProvider:
         out: list[EconEvent] = []
         now = self.now()
         for country, name, time, rule, unit_suffix, unit, base, spread, _ in self._EVENTS:
-            if not self._matches(rule, d):
+            if not self._is_release(rule, d, country):
                 continue
             hh, mm = (int(x) for x in time.split(":"))
             when = self._event_time(country, d, hh, mm)
@@ -2172,7 +2194,7 @@ class DemoProvider:
         über eine Zeitumstellung hinweg also nicht einfach eine Woche früher in UTC)."""
         x = d - dt.timedelta(days=1)
         for _ in range(130):
-            if self._matches(rule, x):
+            if self._is_release(rule, x, country):
                 return self._event_time(country, x, hh, mm)
             x -= dt.timedelta(days=1)
         return self._event_time(country, d - dt.timedelta(days=365), hh, mm)

@@ -2,7 +2,7 @@
 // Sektoren, Firmen in einem Sektor, Länderindizes, Währungen, Krypto und Faktoren; Takt Wochen oder Tage,
 // Schweife der letzten Zeitpunkte, abspielbar.
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import EChart, { AXIS, TOOLTIP, type EOption } from "../components/EChart";
 import { Empty, ErrorState, Loading, Seg } from "../components/ui";
 import { IS_STATIC } from "../lib/api";
@@ -99,7 +99,27 @@ export function RRG(_: ScreenProps) {
   useEffect(() => {
     setEnd(null);
     setFocus(null);
-  }, [universe, region, sector, ccy, bench, freq]);
+  }, [universe, region, sector, ccy, bench]);
+
+  // Wochen ↔ Tage: dasselbe Datum behalten (der Index allein zeigte in der anderen Taktung ein ganz anderes Datum)
+  const keepDate = useRef<string | null>(null);
+  const prevFreq = useRef(freq);
+  useEffect(() => {
+    if (prevFreq.current === freq) return;
+    prevFreq.current = freq;
+    keepDate.current = end !== null && r ? r.weeks[Math.min(end, r.weeks.length - 1)] ?? null : null;
+    if (keepDate.current === null) setEnd(null);
+  }, [freq, end, r]);
+  useEffect(() => {
+    const d = keepDate.current;
+    if (!d || !r || r.freq !== freq) return;
+    keepDate.current = null;
+    let idx = -1;
+    r.weeks.forEach((w, i) => {
+      if (w <= d) idx = i;
+    });
+    setEnd(idx < 0 ? 0 : idx >= r.weeks.length - 1 ? null : idx);
+  }, [r, freq]);
 
   if (IS_STATIC) return <Empty>Die Rotation braucht den Terminal-Server (in der statischen Demo nicht verfügbar).</Empty>;
 

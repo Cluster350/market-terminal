@@ -169,7 +169,8 @@ export function GC(_: ScreenProps) {
       }
     }
     return {
-      grid: { left: 46, right: 16, top: 30, bottom: 26 },
+      // viele Linien (sechs Länder mit Vergleich): Legende umbricht – Diagramm rückt nach unten statt die Achse zu verdecken
+      grid: { left: 46, right: 16, top: series.length > 8 ? 62 : series.length > 4 ? 46 : 30, bottom: 26 },
       legend: { top: 4, textStyle: { color: "#8f8f8f", fontSize: 10 }, itemHeight: 6 },
       tooltip: { trigger: "axis", ...TOOLTIP, valueFormatter: (v: number) => (isNum(v) ? `${v.toFixed(3).replace(".", ",")} %` : DASH) },
       xAxis: { type: "category", data: tenors.map((t) => t.replace("Y", "J")), boundaryGap: false, ...AXIS },
@@ -249,7 +250,7 @@ export function GC(_: ScreenProps) {
                             <td key={c.country} className="num">
                               {p && isNum(p.y) ? fmt(p.y, 3) : DASH}
                               {/* steigende Rendite = fallende Anleihekurse: rot, wie in WMAP */}
-                              {compare !== "none" && <span className={`xs ${tone(d === null ? null : -d)}`} style={{ display: "inline-block", minWidth: "7ch" }}> {d === null ? "" : fmtBp(d)}</span>}
+                              {compare !== "none" && <span className={`xs ${tone(d === null ? null : -d)}`} style={{ display: "inline-block", minWidth: "9ch", marginLeft: "1ch", textAlign: "right" }}>{d === null ? "" : fmtBp(d)}</span>}
                             </td>
                           );
                         })}

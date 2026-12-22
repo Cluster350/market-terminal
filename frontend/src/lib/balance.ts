@@ -148,7 +148,8 @@ export function kpis(f: Financials, sel = 0): Kpi[] {
     const gw = goodwillTotal(b, i, nonCurrentOf(b, i));
     const hasGw = at(b, "goodWill", i) !== null || at(b, "intangibleAssets", i) !== null;
     if (!hasGw || eq[i] === null) return null;
-    return eq[i]! > 0 ? (gw / eq[i]!) * 100 : Infinity; // negatives Eigenkapital: unbegrenzt
+    if (eq[i]! <= 0) return gw > 0 ? Infinity : 0; // negatives Eigenkapital: unbegrenzt – ohne Goodwill nichts zu warnen
+    return (gw / eq[i]!) * 100;
   });
   const netDebt = idx.map((i) => {
     const d = at(b, "shortLongTermDebtTotal", i), c = at(b, "cash", i);

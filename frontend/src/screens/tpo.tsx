@@ -132,7 +132,9 @@ export function TPO({ ticker }: ScreenProps) {
   if (!ticker) return <Empty>Kein Wertpapier gewählt.</Empty>;
   const hours = sessionHours(ticker);
   const last = candles.length ? candles[candles.length - 1].close : null;
-  const noVolume = view === "vol" && mp && mp.sessions.every((s) => !(s.totalVolume > 0));
+  // ohne Volumen (Devisen, Indizes): automatisch Buchstaben zeigen, die Wahl „Volumen“ bleibt für andere Werte gespeichert
+  const noVolume = view === "vol" && !!mp && mp.sessions.every((s) => !(s.totalVolume > 0));
+  const shownView = noVolume ? "tpo" : view;
 
   return (
     <>
@@ -160,8 +162,8 @@ export function TPO({ ticker }: ScreenProps) {
           <Empty>Keine Intraday-Kurse für {displayTicker(ticker)} (Plan, Handelszeit oder Instrument ohne Intraday-Daten).</Empty>
         ) : (
           <>
-            {noVolume && <div className="depot-banner">Für dieses Instrument liefert die Datenquelle kein Volumen – bitte die Buchstaben-Ansicht nutzen.</div>}
-            <Grid mp={mp} ticker={ticker} view={view} last={last} />
+            {noVolume && <div className="depot-banner">Für diesen Wert gibt es kein Volumen (z. B. Devisen, Indizes) – deshalb wird die Buchstaben-Ansicht gezeigt.</div>}
+            <Grid mp={mp} ticker={ticker} view={shownView} last={last} />
             <table className="t" style={{ marginTop: 8 }}>
               <thead>
                 <tr>

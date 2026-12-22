@@ -284,6 +284,35 @@ function titleFor(el: Element, root: Element): string | null {
 export function datasetsFromDom(root: HTMLElement): CsvDataset[] {
   const out: CsvDataset[] = [];
   const visible = (el: Element) => (el as HTMLElement).offsetParent !== null || (el as HTMLElement).getClientRects().length > 0;
+  // Kennzahl-Kacheln (Schwankung, VaR, Depotwert …) zuerst – das, was man in Excel meist zuerst braucht
+  let kp = 0;
+  root.querySelectorAll(".kpis").forEach((box) => {
+    if (!visible(box) || box.closest("[data-csv-skip]")) return;
+    const rows = Array.from(box.querySelectorAll(".kpi")).map((k) => {
+      const part = (sel: string) => {
+        const el = k.querySelector(sel);
+        return el ? text(el) : "";
+      };
+      return [part(".kpi-l"), part(".kpi-v"), part(".kpi-s")];
+    }).filter((r) => r[0] || r[1]);
+    // nur der Wert wird zur Zahl (mit Einheit); der Zusatz („davon Kasse 5.000“, „+0,22 %“) bleibt Text
+    if (rows.length)
+      out.push({
+        title: titleFor(box, root) ?? (kp++ ? `Kennzahlen ${kp}` : "Kennzahlen"),
+        columns: ["Kennzahl", "Wert", "Einheit", "Zusatz"],
+        rows: rows.map(([l, v, z]) => {
+          const n = /^[–—-]$/.test(v) ? null : parseDisplayNumber(v);
+          return [l, n ? n.value : v || null, n?.unit ?? null, z || null];
+        }),
+      });
+  });
+  // Aufteilungen als Balken (Branchen, Länder, Währungen)
+  root.querySelectorAll(".alloc").forEach((box) => {
+    if (!visible(box) || box.closest("[data-csv-skip]")) return;
+    const head = box.querySelector(HEADING);
+    const rows = Array.from(box.querySelectorAll(".alloc-row")).map((r) => [text(r.querySelector(".alloc-k") ?? r), text(r.querySelector(".alloc-v") ?? r)]);
+    if (rows.length) out.push(textTable(`Aufteilung ${head ? text(head) : ""}`.trim(), ["Teil", "Anteil"], rows, { unitColumn: true }));
+  });
   let n = 0;
   root.querySelectorAll("table").forEach((table) => {
     if (!visible(table) || table.closest("[data-csv-skip]")) return;

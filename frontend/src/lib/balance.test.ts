@@ -46,6 +46,10 @@ describe("Bilanzbild", () => {
     expect(k.eqRatio.light).toBe("alarm");
     expect(k.eqRatio.text).toBe("Eigenkapital negativ");
     expect(k.gwEq.light).toBe("alarm");
+    // ohne Goodwill gibt es bei negativem Eigenkapital nichts abzuschreiben: keine rote Goodwill-Ampel
+    const g = Object.fromEntries(kpis(fin({ totalStockholderEquity: [-10, 32], goodWill: [0, 0], intangibleAssets: [0, 0] })).map((x) => [x.key, x]));
+    expect(g.gwEq.light).toBe("ok");
+    expect(g.gwEq.values[0]).toBe(0);
   });
   it("Kennzahlen mit Faustregeln", () => {
     const k = Object.fromEntries(kpis(fin()).map((x) => [x.key, x]));

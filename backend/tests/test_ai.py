@@ -386,3 +386,16 @@ def test_demo_news_rule_ignores_next_quarter():
     item = NewsInput(id="x", title="Rheinchem SE stellt neue Produktgeneration vor", content="Die Auslieferung soll im kommenden Quartal beginnen.",
                      date="2026-11-04T10:00:00Z", source="demo", symbols=["RHNC.XETRA"], topic=None, polarity=0.2, urgent=False)
     assert demo.analyze_news(item).event != "quartalszahlen"
+
+
+def test_demo_ask_bleibt_beim_thema_und_beraet_nicht():
+    from app.ai.models import AskRequest
+
+    # Frage ohne Wertpapier: keine Kurskarte einer zufällig gefundenen Firma, sondern der Hinweis, was die Demo-KI kann
+    r = asyncio.run(demo.ask(terminal(), AskRequest(question="Wie wird das Wetter morgen in Hamburg?")))
+    assert "kurs" not in [x.tool for x in r.trace], r.answer
+    assert "versteht nur einfache Fragen" in r.answer
+    # Kauffrage: Fakten ja, aber klarer Hinweis, dass das keine Anlageberatung ist
+    r = asyncio.run(demo.ask(terminal(), AskRequest(question="Soll ich NWND kaufen?")))
+    assert r.answer.startswith("Hinweis: Das Terminal gibt keine Anlageberatung")
+    assert "kurs" in [x.tool for x in r.trace]

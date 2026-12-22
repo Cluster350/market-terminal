@@ -15,7 +15,8 @@ import {
   type Time,
   type UTCTimestamp,
 } from "lightweight-charts";
-import { ErrorState, Loading, Seg } from "../components/ui";
+import { ErrorState, Loading, Seg, useNow } from "../components/ui";
+import { sessionOpen } from "../lib/session";
 import { VolumeProfilePrimitive } from "../components/volumeProfile";
 import { volumeProfile } from "../lib/profile";
 import { alertStatus, alertsApi, conditionLabel, useAlerts, useAlertsRefresh, type Alert } from "../lib/alerts";
@@ -411,6 +412,8 @@ export default function GP({ ticker }: ScreenProps) {
   const intraWarm = useIntraday(ticker, 5, range === "1T" && (osc !== "off" || ehlers !== "off" || scan !== "off"), interval);
   const liveStatus = useLiveStatus();
   const isLive = !!ticker && !!liveStatus?.live.includes(ticker);
+  const nowMin = useNow(60_000);
+  const open = ticker ? sessionOpen(ticker, nowMin) : null;
   const isYield = ticker?.endsWith(".GBOND") ?? false;
   const comparing = compare.length > 0 && !intradayRange;
   // Schwankungskegel: erwartete Spanne der nächsten 21 Handelstage aus der Schwankungsprognose
@@ -672,6 +675,9 @@ export default function GP({ ticker }: ScreenProps) {
   const placingRef = useRef<false | "alarm" | "line">(false);
   const fitKey = useRef("");
   const [hover, setHover] = useState<Bar | null>(null);
+  const [liveShown, setLiveShown] = useState<Bar | null>(null); // laufende Kerze aus dem Echtzeit-Strom für die OHLC-Zeile
+  const liveShownAt = useRef(0);
+  useEffect(() => setLiveShown(null), [ticker, interval, intradayRange]);
   const hasData = bars.length > 0;
   const maKey = mas.slice().sort().join(",");
   const cmpKey = comparing ? compare.join(",") : "";
@@ -690,7 +696,7 @@ export default function GP({ ticker }: ScreenProps) {
       layout: { background: { type: ColorType.Solid, color: "#0a0a0a" }, textColor: "#8f8f8f", fontFamily: "IBM Plex Mono, ui-monospace, monospace", fontSize: 11, attributionLogo: false },
       grid: { vertLines: { color: "#151515" }, horzLines: { color: "#151515" } },
       crosshair: { mode: CrosshairMode.Normal, vertLine: { color: "#555", labelBackgroundColor: "#2a2a2a" }, horzLine: { color: "#555", labelBackgroundColor: "#2a2a2a" } },
-      timeScale: { borderColor: "#262626", timeVisible: intradayRange, secondsVisible: false, rightOffset: 3, tickMarkFormatter: tickLabel },
+      timeScale: { borderColor: "#262626", timeVisible: intradayRange, secondsVisible: false, rightOffset: 3, minBarSpacing: 0.02, tickMarkFormatter: tickLabel },
     };
     // Gleich breite Preisachsen: sonst stehen Kurs- und RSI-Bereich gegeneinander versetzt
     const axisWidth = 76;
@@ -967,6 +973,11 @@ export default function GP({ ticker }: ScreenProps) {
           continue; // älter als die letzte Kerze
         }
         liveBar.current = bar;
+        // OHLC-Zeile oben mitführen (höchstens zweimal pro Sekunde neu zeichnen)
+        if (Date.now() - liveShownAt.current > 500) {
+          liveShownAt.current = Date.now();
+          setLiveShown({ ...bar });
+        }
         try {
           if (drawKind === "candle") (s.main as ISeriesApi<"Candlestick">).update({ time: bar.time, open: bar.open, high: bar.high, low: bar.low, close: bar.close });
           else (s.main as ISeriesApi<"Line">).update({ time: bar.time, value: bar.close });
@@ -1232,7 +1243,7 @@ export default function GP({ ticker }: ScreenProps) {
   const loading = intradayRange ? intra.isPending : hist.isPending;
   const error = intradayRange ? intra.error : hist.error;
   const last = bars[bars.length - 1];
-  const shown = hover ?? last;
+  const shown = hover ?? (liveShown && last && String(liveShown.time) >= String(last.time) ? liveShown : last);
   // Trend-Scan: gefundene Gerade zum Balken unter dem Fadenkreuz einzeichnen (Länge, Steigung, im Rückblick der Griff
   // in spätere Kurse)
   const scanFitKey = scanOn && shown ? String(shown.time) : "";
@@ -1272,14 +1283,16 @@ export default function GP({ ticker }: ScreenProps) {
         )}
         {ticker && liveStatus && liveStatus.mode !== "aus" && (
           <span
-            className={`live-badge ${isLive ? "on" : ""}`}
+            className={`live-badge ${isLive && open !== false ? "on" : ""}`}
             title={
               isLive
-                ? "Echtzeit-Kurse: die letzte Kerze läuft mit jedem Abschluss mit"
+                ? open === false
+                  ? "Echtzeit-Strom verbunden, aber die Börse ist gerade geschlossen (Handelszeiten ohne Feiertage) – der Kurs bewegt sich erst zur nächsten Eröffnung"
+                  : "Echtzeit-Kurse: die letzte Kerze läuft mit jedem Abschluss mit"
                 : "Für diesen Wert gibt es keinen Echtzeit-Strom (Indizes, Anleihen, Rohstoffe, einzelne Börsen) oder er ist nicht freigeschaltet bzw. über der Grenze von 50 Werten: Kurse verzögert"
             }
           >
-            {isLive ? "● Echtzeit" : "verzögert"}
+            {isLive ? (open === false ? "● Echtzeit · Börse zu" : "● Echtzeit") : "verzögert"}
           </span>
         )}
         <span className="sep" />
