@@ -78,6 +78,15 @@ describe("Bilanzbild", () => {
     expect(noNcl.liabilities.map((x) => x.label)).not.toContain("Minderheiten u. a.");
     expect(noNcl.liabilities.find((x) => x.key === "rest")!.value).toBeCloseTo(38);
   });
+  it("Ampeln folgen der gewählten Periode und bewerten den angezeigten Wert", () => {
+    const k1 = Object.fromEntries(kpis(fin(), 1).map((x) => [x.key, x]));
+    expect(k1.quick.text).toBe("kurzfristig gedeckt"); // 2024: (12 + 10) / 22 = 1,0
+    const near = Object.fromEntries(kpis(fin({ cash: [1.4, 12], netReceivables: [12.598, 10] })).map((x) => [x.key, x]));
+    // 13,998 / 20 = 0,6999 → angezeigt 0,70 → „knapp“ (gelb), nicht „eng“
+    expect(near.quick.light).toBe("watch");
+    expect(equityBridge(fin(), 1)).toBeNull(); // ältestes Jahr: kein Vorjahr
+  });
+
   it("Eigenkapital-Brücke geht genau auf", () => {
     const steps = equityBridge(fin())!;
     expect(steps.map((s) => s.label)).toEqual(["EK 2024", "Gewinn", "Dividenden", "Rückkäufe", "Sonstiges", "EK 2025"]);

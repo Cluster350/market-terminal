@@ -7,7 +7,7 @@ import { api, ApiError, IS_STATIC } from "../lib/api";
 import { FUNCTIONS, normalizeTicker, unknownSecurityMessage } from "../lib/commands";
 import { GLOSSARY } from "../lib/glossary";
 import { DASH, displayTicker, fmt, fmtBig, fmtBp, fmtPrice, fmtStamp, industryDe, isNum, sectorDe, shiftMonths, tone } from "../lib/format";
-import { retry, useMovers, useQuotes, useScreen, useScreenFields, useStatus } from "../lib/queries";
+import { retry, useExampleTickers, useMovers, useQuotes, useScreen, useScreenFields, useStatus } from "../lib/queries";
 import type { History, ScreenField, ScreenFilter, ScreenOp, ScreenRow } from "../lib/types";
 import { useWorkspace } from "../state/workspace";
 import type { ScreenProps } from "./types";
@@ -664,6 +664,8 @@ export function HELP(_: ScreenProps) {
   const status = useStatus();
   const groups = Array.from(new Set(FUNCTIONS.map((f) => f.group)));
   const example = ws.state.watchlist.find((t) => !t.endsWith(".INDX") && !t.endsWith(".FOREX")) ?? "NWND.US";
+  const [exDe, , exUk] = useExampleTickers();
+  const demo = useStatus().data?.mode === "demo";
   return (
     <div className="panel-body" style={{ padding: "8px 12px" }}>
       <div className="section-title">Bedienung</div>
@@ -673,10 +675,16 @@ export function HELP(_: ScreenProps) {
           Beispiele: <code className="lbl">{displayTicker(example)} GP</code>, <code className="lbl">{example.split(".")[0]} DES</code>, <code className="lbl">ECO</code>, <code className="lbl">TOP</code>.
         </p>
         <p style={{ margin: "4px 0" }}>
-          Ein Wertpapier geben Sie als Kürzel mit Börse ein (<code>SAP GR</code> = Xetra, <code>VOD LN</code> = London; ohne Börse gilt US), Indizes, Devisen und
+          Ein Wertpapier geben Sie als Kürzel mit Börse ein (<code>{exDe}</code> = Xetra, <code>{exUk}</code> = London; ohne Börse gilt US), Indizes, Devisen und
           Anleihen mit Zusatz (<code>DAX Index</code>, <code>SPX Index</code>, <code>EURUSD Curncy</code>, <code>US10Y Govt</code>, <code>CL1 Comdty</code>). Auch der
           Firmenname funktioniert: einfach tippen und einen Vorschlag wählen. Ein Ticker allein wechselt das aktive Wertpapier; alle Aktien-Panels folgen ihm.
         </p>
+        {demo && (
+          <p style={{ margin: "4px 0", color: "var(--warn)" }}>
+            Demo-Modus: Alle Firmen sind erfunden (z. B. <code>NWND US</code>, <code>ELBT GR</code>, <code>THMS LN</code>) – echte Werte wie SAP oder Apple gibt es erst mit
+            EODHD-Schlüssel in der Datei .env.
+          </p>
+        )}
         <p style={{ margin: "4px 0" }}>
           <b className="lbl">◇ FIX</b> im Panelkopf fixiert ein Panel auf sein Wertpapier – etwa den Index neben der Aktie oder die italienische neben der deutschen
           Anleihe. Befehle für das aktive, fixierte Panel ändern nur dieses. <b className="lbl">⧉</b> öffnet ein Panel in einem eigenen Fenster für einen weiteren Monitor.

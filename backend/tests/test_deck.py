@@ -16,13 +16,29 @@ LOCAL = {"host": "127.0.0.1:8000"}
 
 def test_remote_hub_validates_and_targets_last_window():
     hub = RemoteHub()
-    q1, q2 = hub.listen(), hub.listen()
-    assert hub.send(RemoteCommand(command="  sap   gr  gp ")) == {"delivered": 2, "target": "main"}
-    ev = q1.get_nowait()
-    assert ev["command"] == "sap gr gp" and ev["target"] == "main" and q2.get_nowait()["id"] == ev["id"]
-    hub.set_active("makro")
-    hub.set_active("<böse>")  # ungültiger Fenstername wird ignoriert
-    assert hub.send(RemoteCommand(page="macro"))["target"] == "makro"
+    q1, q2 = hub.listen("main_aaa"), hub.listen("main_bbb")
+    hub.set_active("main_bbb")
+    # nur das zuletzt benutzte Fenster führt aus – zwei Tabs nicht doppelt
+    assert hub.send(RemoteCommand(command="  sap   gr  gp ")) == {"delivered": 1, "target": "main_bbb"}
+    ev = q2.get_nowait()
+    assert ev["command"] == "sap gr gp" and q1.empty()
+    for bad in ("<böse>", "", "../../x"):
+        try:
+            hub.set_active(bad)
+        except Exception as e:  # noqa: BLE001
+            assert getattr(e, "status", None) == 400
+        else:
+            raise AssertionError(f"angenommen: {bad}")
+    # Zusatzfenster benutzt und wieder geschlossen: Auftrag geht an das zuletzt benutzte offene Fenster
+    q3 = hub.listen("news_ccc")
+    hub.set_active("news_ccc")
+    hub.drop(q3)
+    assert hub.send(RemoteCommand(page="macro")) == {"delivered": 1, "target": "main_bbb"}
+    # Einzelfenster: Befehle ja, Seitenwechsel gehen an ein Terminal-Fenster
+    qs = hub.listen("solo-GP_ddd")
+    hub.set_active("solo-GP_ddd")
+    assert hub.send(RemoteCommand(command="NWND US"))["target"] == "solo-GP_ddd"
+    assert hub.send(RemoteCommand(page="news"))["target"] == "main_bbb"
     for bad in (RemoteCommand(command="<script>"), RemoteCommand(command="x" * 81), RemoteCommand(page="admin"), RemoteCommand()):
         try:
             hub.send(bad)
@@ -30,9 +46,9 @@ def test_remote_hub_validates_and_targets_last_window():
             assert getattr(e, "status", None) == 400
         else:
             raise AssertionError(f"angenommen: {bad}")
-    hub.drop(q1)
-    hub.drop(q2)
-    assert hub.send(RemoteCommand(maximize=True))["delivered"] == 0
+    for q in (q1, q2, qs):
+        hub.drop(q)
+    assert hub.send(RemoteCommand(maximize=True))["delivered"] == 0  # kein Fenster offen: Taste warnt
     # ein hängendes Fenster läuft nicht über
     q = hub.listen()
     for _ in range(30):
@@ -72,6 +88,7 @@ def test_deck_data_and_remote_endpoint(tmp_path, monkeypatch):
         assert r.status_code == 200 and r.json()["delivered"] == 0
         assert c.post("/api/remote", json={"command": "rm -rf /;"}).status_code == 400
         assert c.post("/api/remote/active", json={"window": "makro"}).json() == {"active": "makro"}
+        assert c.post("/api/remote/active", json={"window": "../../x"}).status_code == 400
         # Datenpaket ohne Teile: nur das Nötigste
         assert c.get("/api/deck").json()["quotes"] == []
 
@@ -124,15 +141,15 @@ def test_stim_key_keeps_last_value_while_recalculating(monkeypatch):
         svc = deck.DeckService(NS(state=NS(sentiment=NS(stimmung=stimmung))))
         clock = [1000.0]
         monkeypatch.setattr(deck.time, "time", lambda: clock[0])
-        seen = [svc._stim_part("us").state]
+        seen = [(await svc._stim_part("us")).value]  # erster Abruf wartet kurz: schnelles Ergebnis gleich da
         await asyncio.sleep(0.1)
-        seen.append(svc._stim_part("us").value)
+        seen.append((await svc._stim_part("us")).value)
         clock[0] += deck.STIM_SECONDS + 1
-        seen.append(svc._stim_part("us").value)  # startet die neue Rechnung
+        seen.append((await svc._stim_part("us")).value)  # startet die neue Rechnung
         clock[0] += 5
-        seen.append(svc._stim_part("us").value)  # Rechnung läuft noch
+        seen.append((await svc._stim_part("us")).value)  # Rechnung läuft noch
         await asyncio.sleep(0.1)
-        seen.append(svc._stim_part("us").value)
+        seen.append((await svc._stim_part("us")).value)
         return seen
 
-    assert asyncio.run(run()) == ["building", 41, 41, 41, 42]
+    assert asyncio.run(run()) == [41, 41, 41, 41, 42]

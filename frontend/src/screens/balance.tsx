@@ -122,14 +122,15 @@ function Pillars({ s, currency }: { s: BalanceSplit; currency: string | null }) 
 
 // --- Ampeln -------------------------------------------------------------------------------------
 
-function KpiRow({ k, labels }: { k: Kpi; labels: string[] }) {
-  const v = k.values[0];
-  const shown = k.unit === "pct" ? (isNum(v) ? `${fmt(v, 0)} %` : "–") : isNum(v) ? (k.key === "lev" && v === 0 ? "Nettokasse" : `${fmt(v, 1)}${k.key === "lev" ? "×" : ""}`) : "–";
+function KpiRow({ k, labels, i }: { k: Kpi; labels: string[]; i: number }) {
+  const v = k.values[i];
+  const dx = k.key === "quick" ? 2 : 1;
+  const shown = k.unit === "pct" ? (isNum(v) ? `${fmt(v, 0)} %` : "–") : isNum(v) ? (k.key === "lev" && v === 0 ? "Nettokasse" : `${fmt(v, dx)}${k.key === "lev" ? "×" : ""}`) : "–";
   const series = k.values.slice().reverse();
   const hist = labels
     .slice()
     .reverse()
-    .map((l, i) => `${l}: ${isNum(series[i]) ? (k.unit === "pct" ? `${fmt(series[i]!, 0)} %` : fmt(series[i]!, 1)) : "–"}`)
+    .map((l, j) => `${l}: ${isNum(series[j]) ? (k.unit === "pct" ? `${fmt(series[j]!, 0)} %` : fmt(series[j]!, dx)) : "–"}`)
     .join(" · ");
   return (
     <div className="bv-kpi" title={`${k.hint}\n${hist}`}>
@@ -245,9 +246,10 @@ function DebtCash({ f, labels, lev }: { f: Financials; labels: string[]; lev: Kp
 
 // --- Eigenkapital-Brücke --------------------------------------------------------------------------
 
-function Bridge({ f }: { f: Financials }) {
-  const steps = equityBridge(f);
-  if (!steps) return <div className="bv-empty">Die Eigenkapital-Brücke gibt es nur in der jährlichen Ansicht.</div>;
+function Bridge({ f, sel }: { f: Financials; sel: number }) {
+  const steps = equityBridge(f, sel);
+  if (!steps)
+    return <div className="bv-empty">{f.period === "annual" ? "Für das älteste Jahr fehlt das Vorjahr – keine Brücke." : "Die Eigenkapital-Brücke gibt es nur in der jährlichen Ansicht."}</div>;
   let run = 0;
   const bars = steps.map((s) => {
     let a: number, b: number;
@@ -282,16 +284,16 @@ function Bridge({ f }: { f: Financials }) {
 
 // --- Gesamtansicht ---------------------------------------------------------------------------------
 
-export function BalancePicture({ f }: { f: Financials }) {
+export function BalancePicture({ f, financial = false }: { f: Financials; financial?: boolean }) {
   const [sel, setSel] = useState(0);
   const [ref, size] = useSize<HTMLDivElement>();
   const wide = size.w >= 900;
   const labels = useMemo(() => f.periods.map((p) => yearOf(p, f.period)), [f]);
   const splits = useMemo(() => f.periods.map((_, i) => splitBalance(f, i)), [f]);
-  const ks = useMemo(() => kpis(f), [f]);
   // neuer Wert oder Jahr/Quartal gewechselt: wieder die neueste Periode zeigen
   useEffect(() => setSel(0), [f.ticker, f.period]);
   const i = Math.min(sel, f.periods.length - 1);
+  const ks = useMemo(() => kpis(f, i), [f, i]);
   const s = splits[i];
 
   useCsvExport(() => [
@@ -328,12 +330,15 @@ export function BalancePicture({ f }: { f: Financials }) {
           <div className="bv-note">Stichtag {fmtDate(f.periods[i])}. Höhe = Anteil an der Bilanzsumme. Goodwill gestrichelt: Firmenwert aus Zukäufen, kein greifbares Vermögen.</div>
         </section>
         <section>
-          <div className="section-title">Kennzahlen · Ampel und Verlauf</div>
-          <div className="bv-kpis">{ks.map((k) => <KpiRow key={k.key} k={k} labels={labels} />)}</div>
+          <div className="section-title">Kennzahlen {labels[i]} · Ampel und Verlauf</div>
+          {financial && (
+            <div className="bv-warn">Bank, Versicherer oder Finanzfirma: Diese Firmen arbeiten mit wenig Eigenkapital und viel fremdem Geld – die Ampeln (für Industrie- und Handelsfirmen gedacht) stehen deshalb oft auf Rot, ohne dass das ein Alarmzeichen ist.</div>
+          )}
+          <div className="bv-kpis">{ks.map((k) => <KpiRow key={k.key} k={k} labels={labels} i={i} />)}</div>
           <div className="bv-note">Grün = im üblichen Rahmen, Gelb = genauer hinsehen, Rot = auffällig. Die Schwellen sind Faustregeln für Industrie- und Handelsfirmen; Banken, Versicherer und Immobilienfirmen sind anders gebaut.</div>
           {/* Brücke unter den Ampeln: nutzt den freien Platz rechts neben den Säulen, statt unten abgeschnitten zu werden */}
           <div className="section-title bv-sub">Eigenkapital-Brücke · was aus dem Gewinn wurde</div>
-          <Bridge f={f} />
+          <Bridge f={f} sel={i} />
           <div className="bv-note">Sonstiges: Währungseffekte, Bewertungen, Aktienvergütung u. a. – der Rest bis zum neuen Eigenkapital.</div>
         </section>
         <section>

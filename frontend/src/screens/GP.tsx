@@ -168,9 +168,11 @@ export function tickLabel(time: Time, type: TickMarkType): string {
 }
 
 /** VWAP je Handelstag (setzt an jedem neuen Tag zurück); ohne Volumen leer. */
-export function vwapSeries(bars: Bar[]): { time: Time; value: number }[] {
-  const out: { time: Time; value: number }[] = [];
+export function vwapSeries(bars: Bar[]): { time: Time; value: number; color?: string }[] {
+  // Je Tag eine eigene Linie: kein Sprung über die Nacht
+  const out: { time: Time; value: number; color?: string }[] = [];
   let day = "";
+  let lastDay = "";
   let pv = 0;
   let vol = 0;
   for (const b of bars) {
@@ -185,7 +187,11 @@ export function vwapSeries(bars: Bar[]): { time: Time; value: number }[] {
     if (!isNum(b.volume) || b.volume <= 0) continue;
     pv += ((b.high + b.low + b.close) / 3) * b.volume;
     vol += b.volume;
+    // Tageswechsel: das Stück vom letzten Punkt des Vortags zum ersten des neuen Tages unsichtbar machen
+    // (in Lightweight Charts färbt die Punktfarbe das folgende Stück)
+    if (out.length && day !== lastDay) out[out.length - 1] = { ...out[out.length - 1], color: "rgba(0,0,0,0)" };
     out.push({ time: b.time, value: pv / vol });
+    lastDay = day;
   }
   return out;
 }
@@ -780,9 +786,20 @@ export default function GP({ ticker }: ScreenProps) {
       os.colors.forEach((color, i) => refs.osc.push(rsiChart!.addLineSeries({ color, lineWidth: 1, priceLineVisible: false, lastValueVisible: i === 0 })));
       // Trend-Scan: Hilfslinien an den Zufallsgrenzen (typischer Zufall, stärker als 90 % Zufall) statt fester Werte
       const tscanWindow = scanOn && scan.endsWith("60") ? 60 : 20;
-      for (const lv of osc === "tscan" ? tscanLevels(tscanWindow) : os.levels.map((l) => ({ ...l, label: l.value !== 0 }))) {
+      const levels = osc === "tscan" ? tscanLevels(tscanWindow) : os.levels.map((l) => ({ ...l, label: l.value !== 0 }));
+      for (const lv of levels) {
         refs.osc[0]?.createPriceLine({ price: lv.value, color: lv.color, lineWidth: 1, lineStyle: LineStyle.Dotted, axisLabelVisible: lv.label, title: "" });
       }
+      // Skala: RSI fest 0–100 (30/70 immer an derselben Stelle); sonst wenigstens alle Hilfslinien sichtbar
+      const lvVals = levels.map((l) => l.value);
+      refs.osc[0]?.applyOptions({
+        autoscaleInfoProvider: (orig: () => { priceRange: { minValue: number; maxValue: number } } | null) => {
+          if (osc === "rsi") return { priceRange: { minValue: 0, maxValue: 100 } };
+          const r = orig();
+          if (!r || !lvVals.length) return r;
+          return { ...r, priceRange: { minValue: Math.min(r.priceRange.minValue, ...lvVals), maxValue: Math.max(r.priceRange.maxValue, ...lvVals) } };
+        },
+      });
       // Zeitachsen koppeln: Zoom und Scrollen im Kurschart bewegen den RSI mit
       const onRange = (r: unknown) => r && rsiChart?.timeScale().setVisibleLogicalRange(r as never);
       chart.timeScale().subscribeVisibleLogicalRangeChange(onRange);
@@ -1377,6 +1394,7 @@ export default function GP({ ticker }: ScreenProps) {
             VWAP
           </label>
         )}
+        {intradayRange && !isYield && showVwap && hasData && !bars.some((b) => isNum(b.volume) && b.volume > 0) && <span className="small muted">VWAP: kein Volumen</span>}
         {!comparing && (
           <label className="small muted" style={{ color: ehlers !== "off" ? PAL.c5 : undefined }} title={OVERLAY_INFO[ehlers]}>
             Ehlers{" "}

@@ -138,10 +138,14 @@ export function mergePosition(positions: Position[], add: Position): { positions
   const old = positions[i];
   const qty = old.quantity + add.quantity;
   let cost: number | null = null;
-  if (old.cost !== null && add.cost !== null && qty !== 0 && Math.sign(old.quantity) === Math.sign(add.quantity)) {
+  if (qty !== 0 && Math.sign(qty) !== Math.sign(old.quantity)) {
+    // Über den Bestand hinaus verkauft (oder Leerverkauf eingedeckt und gedreht): die neue Gegenposition
+    // entsteht zum Kurs dieses Geschäfts – der alte Einstand gehört zur geschlossenen Position.
+    cost = add.cost;
+  } else if (old.cost !== null && add.cost !== null && Math.sign(old.quantity) === Math.sign(add.quantity)) {
     cost = (old.cost * old.quantity + add.cost * add.quantity) / qty;
   } else {
-    cost = old.cost ?? add.cost;
+    cost = old.cost ?? add.cost; // Teilverkauf: Einstand des Rests bleibt
   }
   const opened = [old.opened, add.opened].filter((d): d is string => !!d).sort()[0] ?? null;
   const merged: Position = { ...old, quantity: qty, cost: cost === null ? null : Math.round(cost * 10000) / 10000, opened, note: old.note || add.note, currency: old.currency ?? add.currency };

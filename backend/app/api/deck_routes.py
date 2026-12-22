@@ -51,9 +51,9 @@ async def remote_active(request: Request, body: RemoteWindow):
 
 
 @router.get("/remote/events")
-async def remote_events(request: Request):
+async def remote_events(request: Request, window: str = "main"):
     hub = request.app.state.remote
-    q = hub.listen()
+    q = hub.listen(window)
 
     async def gen():
         try:

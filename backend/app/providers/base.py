@@ -91,7 +91,7 @@ MACRO_INDICATORS: list[tuple[str, str, str]] = [
     ("inflation_consumer_prices_annual", "Inflation (VPI)", "%"),
     ("unemployment_total_percent", "Arbeitslosenquote", "%"),
     ("debt_percent_gdp", "Staatsschulden/BIP", "%"),
-    ("real_interest_rate", "Realzins", "%"),
+    ("real_interest_rate", "Realzins (Weltbank: Kreditzins − Teuerung)", "%"),
     ("gdp_per_capita_usd", "BIP pro Kopf", "USD"),
     ("gdp_current_usd", "BIP", "USD"),
 ]

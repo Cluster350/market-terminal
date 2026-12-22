@@ -131,7 +131,9 @@ export function ebitdaAt(f: Financials, i: number): number | null {
 }
 
 
-export function kpis(f: Financials): Kpi[] {
+/** Kennzahlen mit Ampel für die Periode `sel` (0 = neueste). Bewertet wird der angezeigte, gerundete Wert –
+ * sonst stünde „0,7 · eng“ neben der Schwelle „ab 0,7 knapp“. */
+export function kpis(f: Financials, sel = 0): Kpi[] {
   const n = f.periods.length;
   const idx = Array.from({ length: n }, (_, i) => i);
   const b = f.balance;
@@ -158,33 +160,35 @@ export function kpis(f: Financials): Kpi[] {
     if (netDebt[i]! <= 0) return 0; // mehr Kasse als Schulden
     return e > 0 ? netDebt[i]! / e : Infinity;
   });
-  const last = <T,>(xs: T[]) => xs[0];
+  const round = (v: number | null | undefined, d: number) => (v === null || v === undefined || !Number.isFinite(v) ? (v ?? null) : Math.round(v * 10 ** d) / 10 ** d);
+  const D: Record<string, number> = { eqRatio: 0, quick: 2, gwEq: 0, lev: 1 };
+  const pick = (xs: (number | null)[], key: string) => round(xs[sel], D[key]);
   const lightOf = (v: number | null, ok: (x: number) => boolean, watch: (x: number) => boolean): Light =>
     v === null ? "none" : ok(v) ? "ok" : watch(v) ? "watch" : "alarm";
   return [
     {
       key: "eqRatio", label: "Eigenkapitalquote", unit: "pct", values: eqRatio,
-      light: lightOf(last(eqRatio), (x) => x >= 30, (x) => x >= 15),
+      light: lightOf(pick(eqRatio, "eqRatio"), (x) => x >= 30, (x) => x >= 15),
       hint: "Eigenkapital ÷ Bilanzsumme. Ab 30 % solide, unter 15 % dünn. Banken und Versicherer liegen naturgemäß niedriger.",
-      text: last(eqRatio) === null ? "keine Angabe" : last(eqRatio)! < 0 ? "Eigenkapital negativ" : last(eqRatio)! >= 30 ? "solide" : last(eqRatio)! >= 15 ? "eher dünn" : "sehr dünn",
+      text: pick(eqRatio, "eqRatio") === null ? "keine Angabe" : pick(eqRatio, "eqRatio")! < 0 ? "Eigenkapital negativ" : pick(eqRatio, "eqRatio")! >= 30 ? "solide" : pick(eqRatio, "eqRatio")! >= 15 ? "eher dünn" : "sehr dünn",
     },
     {
       key: "quick", label: "Liquidität 2. Grades", unit: "x", values: quick,
-      light: lightOf(last(quick), (x) => x >= 1, (x) => x >= 0.7),
+      light: lightOf(pick(quick, "quick"), (x) => x >= 1, (x) => x >= 0.7),
       hint: "(Liquide Mittel + Forderungen) ÷ kurzfristige Verbindlichkeiten. Ab 1 sind die kurzfristigen Schulden ohne Verkauf von Vorräten gedeckt.",
-      text: last(quick) === null ? "keine Angabe" : last(quick)! >= 1 ? "kurzfristig gedeckt" : last(quick)! >= 0.7 ? "knapp" : "eng",
+      text: pick(quick, "quick") === null ? "keine Angabe" : pick(quick, "quick")! >= 1 ? "kurzfristig gedeckt" : pick(quick, "quick")! >= 0.7 ? "knapp" : "eng",
     },
     {
       key: "gwEq", label: "Goodwill ÷ Eigenkapital", unit: "pct", values: gwEq.map((v) => (v === Infinity ? null : v)),
-      light: last(gwEq) === Infinity ? "alarm" : lightOf(last(gwEq), (x) => x < 50, (x) => x < 100),
+      light: pick(gwEq, "gwEq") === Infinity ? "alarm" : lightOf(pick(gwEq, "gwEq"), (x) => x < 50, (x) => x < 100),
       hint: "Goodwill und immaterielle Werte im Verhältnis zum Eigenkapital. Hoch heißt: viel Eigenkapital steckt in Zukäufen – eine Abschreibung träfe es direkt.",
-      text: last(gwEq) === null ? "keine Angabe" : last(gwEq) === Infinity ? "Eigenkapital negativ" : last(gwEq)! < 50 ? "gering" : last(gwEq)! < 100 ? "beachtlich" : "übersteigt das Eigenkapital",
+      text: pick(gwEq, "gwEq") === null ? "keine Angabe" : pick(gwEq, "gwEq") === Infinity ? "Eigenkapital negativ" : pick(gwEq, "gwEq")! < 50 ? "gering" : pick(gwEq, "gwEq")! < 100 ? "beachtlich" : "übersteigt das Eigenkapital",
     },
     {
       key: "lev", label: "Nettoschulden ÷ EBITDA", unit: "x", values: lev.map((v) => (v === Infinity ? null : v)),
-      light: last(lev) === Infinity ? "alarm" : lightOf(last(lev), (x) => x <= 2, (x) => x <= 3.5),
+      light: pick(lev, "lev") === Infinity ? "alarm" : lightOf(pick(lev, "lev"), (x) => x <= 2, (x) => x <= 3.5),
       hint: `In wie vielen Jahren der operative Gewinn (EBITDA${f.period === "annual" ? "" : ", letzte vier Quartale"}) die Nettoschulden tilgen würde. Unter 2 gilt als gesund, über 3,5 als hoch.`,
-      text: last(lev) === null ? "keine Angabe" : last(lev) === Infinity ? "EBITDA negativ" : last(lev) === 0 ? "mehr Kasse als Schulden" : last(lev)! <= 2 ? "gut tragbar" : last(lev)! <= 3.5 ? "erhöht" : "hoch",
+      text: pick(lev, "lev") === null ? "keine Angabe" : pick(lev, "lev") === Infinity ? "EBITDA negativ" : pick(lev, "lev") === 0 ? "mehr Kasse als Schulden" : pick(lev, "lev")! <= 2 ? "gut tragbar" : pick(lev, "lev")! <= 3.5 ? "erhöht" : "hoch",
     },
   ];
 }
@@ -196,16 +200,16 @@ export interface BridgeStep {
 }
 
 /** Eigenkapital-Brücke: Vorperiode → Gewinn → Dividenden → Rückkäufe → Sonstiges → aktuelle Periode. Nur jährlich. */
-export function equityBridge(f: Financials): BridgeStep[] | null {
-  if (f.period !== "annual" || f.periods.length < 2) return null;
-  const e1 = at(f.balance, "totalStockholderEquity", 0), e0 = at(f.balance, "totalStockholderEquity", 1);
-  const ni = at(f.income, "netIncome", 0);
+export function equityBridge(f: Financials, sel = 0): BridgeStep[] | null {
+  if (f.period !== "annual" || f.periods.length < sel + 2) return null;
+  const e1 = at(f.balance, "totalStockholderEquity", sel), e0 = at(f.balance, "totalStockholderEquity", sel + 1);
+  const ni = at(f.income, "netIncome", sel);
   if (e1 === null || e0 === null || ni === null) return null;
-  const div = -Math.abs(at(f.cashflow, "dividendsPaid", 0) ?? 0);
-  const buy = at(f.cashflow, "salePurchaseOfStock", 0) ?? 0; // negativ = Rückkauf, positiv = Kapitalerhöhung
+  const div = -Math.abs(at(f.cashflow, "dividendsPaid", sel) ?? 0);
+  const buy = at(f.cashflow, "salePurchaseOfStock", sel) ?? 0; // negativ = Rückkauf, positiv = Kapitalerhöhung
   const other = e1 - e0 - ni - div - buy;
   const y = (p: string) => p.slice(0, 4);
-  const steps: BridgeStep[] = [{ label: `EK ${y(f.periods[1])}`, value: e0, kind: "total" }];
+  const steps: BridgeStep[] = [{ label: `EK ${y(f.periods[sel + 1])}`, value: e0, kind: "total" }];
   const add = (label: string, v: number) => {
     if (Math.abs(v) > Math.abs(e1) * 0.001) steps.push({ label, value: v, kind: v >= 0 ? "up" : "down" });
   };
@@ -213,7 +217,7 @@ export function equityBridge(f: Financials): BridgeStep[] | null {
   add("Dividenden", div);
   add(buy <= 0 ? "Rückkäufe" : "Kapitalerhöhung", buy);
   add("Sonstiges", other);
-  steps.push({ label: `EK ${y(f.periods[0])}`, value: e1, kind: "total" });
+  steps.push({ label: `EK ${y(f.periods[sel])}`, value: e1, kind: "total" });
   return steps;
 }
 

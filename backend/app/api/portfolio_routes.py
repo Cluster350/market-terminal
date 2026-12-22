@@ -69,7 +69,11 @@ async def put_portfolio(request: Request, body: Portfolio):
             if exc.code == "not_found":
                 raise
     # Ein noch nicht gespeichertes Muster-Depot hat Version 0 wie eine fehlende Datei
-    return await store.save(body, body.version)
+    saved = await store.save(body, body.version)
+    deck = getattr(request.app.state, "deck", None)
+    if deck is not None:
+        deck.forget_depot()  # Stream-Deck-Taste „Depot heute“ sofort neu rechnen
+    return saved
 
 
 @router.get("/analytics", response_model=Analytics)

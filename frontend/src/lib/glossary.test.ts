@@ -10,6 +10,9 @@ describe("Glossar für Einsteiger", () => {
     expect(glossaryAnswer("Wie steht NWND?")).toBeNull();
     expect(glossaryAnswer("Was ist ein Rückwärts-DCF?")?.[0]).toBe("Rückwärts-DCF");
     expect(explain("Kapitalkosten")).toContain("Risiko");
+    expect(glossaryAnswer("Was ist der VIX?")?.[0]).toBe("VIX");
+    expect(glossaryAnswer("Was ist Angst und Gier?")?.[0]).toBe("Angst & Gier");
+    expect(glossaryAnswer("Was ist die Put/Call-Ratio?")?.[0]).toBe("Put/Call-Verhältnis");
   });
   it("erklärt Beta für Aktie und Depot", () => {
     expect(explain("Beta")).toContain("Vergleichsindex");

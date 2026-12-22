@@ -10,6 +10,7 @@ Hälfte der Jahre?
 
 from __future__ import annotations
 
+import statistics
 import datetime as dt
 import math
 import random
@@ -64,7 +65,7 @@ def group_stats(values: Sequence[float], labels: Sequence[int], groups: Sequence
         xs = [v for v, lab in zip(values, labels) if lab == g]
         n = len(xs)
         sd = math.sqrt(sum((x - _mean(xs)) ** 2 for x in xs) / (n - 1)) if n > 1 else None
-        out.append({"key": g, "n": n, "mean": _mean(xs) if n else None, "median": sorted(xs)[n // 2] if n else None,
+        out.append({"key": g, "n": n, "mean": _mean(xs) if n else None, "median": statistics.median(xs) if n else None,
                     "plus": sum(1 for x in xs if x > 0) / n * 100 if n else None, "sd": sd})
     return out
 

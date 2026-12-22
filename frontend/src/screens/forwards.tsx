@@ -250,7 +250,7 @@ function RatesView() {
                   legend: { top: 0, right: 6, textStyle: { color: "#8f8f8f", fontSize: 10 }, itemHeight: 2 },
                   tooltip: { ...TIP, trigger: "axis", valueFormatter: (v: number) => `${fmt(v, 3)} %` },
                   xAxis: { type: "value", name: "Jahre", nameTextStyle: { color: "#8f8f8f", fontSize: 10 }, ...AXIS, min: 0 },
-                  yAxis: { type: "value", scale: true, ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (v: number) => `${fmt(v, 1)} %` } },
+                  yAxis: { type: "value", scale: true, ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (v: number) => `${fmt(v, 2)} %` } },
                   series: [
                     { name: "Rendite heute", type: "line", data: d.spot.map((p) => [p.years, p.rate]), symbolSize: 4, lineStyle: { color: "#66b8ff", width: 1.4 }, itemStyle: { color: "#66b8ff" } },
                     {

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { FUNCTIONS, FN, normalizeTicker, parseCommand, resolveFn, unknownSecurityMessage, type FnCode } from "../lib/commands";
 import { countryDe, displayTicker, typeDe } from "../lib/format";
 import { api, ApiError } from "../lib/api";
-import { useResolve, useSearch } from "../lib/queries";
+import { useExampleTickers, useResolve, useSearch, useStatus } from "../lib/queries";
 import { useWorkspace } from "../state/workspace";
 import { useRemoteControl } from "../lib/remote";
 import { sendIntent } from "../lib/intents";
@@ -60,6 +60,8 @@ export function searchPick(word: string, all: { ticker: string; name: string }[]
 
 export function CommandLine() {
   const ws = useWorkspace();
+  const status = useStatus();
+  const examples = useExampleTickers();
   const [value, setValue] = useState("");
   const [open, setOpen] = useState(false);
   const [cursor, setCursor] = useState(-1);
@@ -76,9 +78,13 @@ export function CommandLine() {
   useEffect(() => {
     const onFocus = (e: Event) => {
       const ch = (e as CustomEvent<string | undefined>).detail;
-      inputRef.current?.focus();
+      const input = inputRef.current;
+      if (!input) return;
+      const fresh = document.activeElement !== input; // von außen: neuer Befehl, alter (z. B. fehlgeschlagener) Text wird ersetzt
+      input.focus();
+      if (fresh) input.select();
       if (ch) {
-        setValue((v) => v + ch);
+        setValue((v) => (fresh ? ch : v + ch));
         setOpen(true);
       }
     };
@@ -227,12 +233,19 @@ export function CommandLine() {
         setChecking(false);
         // Firmenname oder Kürzel ohne Börse ("northwind", "elbt"): passenden Suchtreffer nehmen
         // Nie den gerade abgelehnten Ticker selbst: er würde sonst ungeprüft (verified) geöffnet
-        const pick = e instanceof ApiError && e.status === 404 ? searchPick(parts.secPart, debounced === value ? search.data ?? [] : [], ticker) : null;
+        let pick: string | null = null;
+        if (e instanceof ApiError && e.status === 404) {
+          // Suchtreffer noch nicht da (gleich nach dem Tippen Enter): Suche jetzt direkt abfragen
+          const hits = debounced === value && search.data ? search.data : await api.search(parts.secPart).catch(() => []);
+          if (id !== requestId.current) return;
+          pick = searchPick(parts.secPart, hits, ticker);
+        }
         if (pick) return void activate(pick, fn, true);
         setOpen(true);
         setError(
           e instanceof ApiError && e.status === 404
-            ? unknownSecurityMessage(value, ticker, e.message)
+            ? unknownSecurityMessage(value, ticker, e.message) +
+                (status.data?.mode === "demo" ? ` Demo-Modus: nur erfundene Firmen, z. B. ${examples.slice(0, 2).join(", ")}.` : "")
             : e instanceof ApiError
               ? e.message
               : "Ticker konnte nicht geprüft werden.",

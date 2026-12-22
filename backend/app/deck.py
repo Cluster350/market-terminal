@@ -35,40 +35,69 @@ STIM_SECONDS = 600
 class RemoteCommand(Model):
     command: Optional[str] = None  # z. B. "STIM", "SAP GR GP"
     page: Optional[str] = None  # equity | macro | screener | news | depot
-    maximize: Optional[bool] = None  # aktives Panel maximieren bzw. zurück
+    maximize: Optional[bool] = None  # Umschalter: aktives Panel maximieren bzw. zurück (der Wert selbst zählt nicht)
 
 
 class RemoteWindow(Model):
     window: str
 
 
+WINDOW_RE = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
+
+
+def valid_window(window: str) -> bool:
+    return bool(WINDOW_RE.match(window or ""))
+
+
 class RemoteHub:
-    """Verteilt Aufträge an die offenen Terminal-Fenster (Server-Sent Events)."""
+    """Verteilt Aufträge an die offenen Terminal-Fenster (Server-Sent Events).
+
+    Jedes Fenster (auch jeder Browser-Tab) meldet sich mit eigener Kennung an; ein Auftrag geht nur an das zuletzt
+    benutzte, noch offene Fenster – sonst an das zuletzt benutzte andere. So führen zwei Tabs ihn nicht doppelt aus,
+    und nach dem Schließen eines Zusatzfensters geht nichts ins Leere."""
 
     def __init__(self) -> None:
-        self._queues: set[asyncio.Queue] = set()
+        self._queues: dict[asyncio.Queue, str] = {}
         self._ids = itertools.count(1)
+        self._used: dict[str, float] = {}  # Fenster → zuletzt benutzt (Fokus) bzw. angemeldet
         self.active = "main"  # zuletzt benutztes Fenster
-        self._active_at = 0.0
 
     def set_active(self, window: str) -> None:
-        if re.fullmatch(r"[A-Za-z0-9_-]{1,40}", window or ""):
-            self.active, self._active_at = window, time.time()
+        if not valid_window(window):
+            raise BadRequest("Ungültiger Fenstername.")
+        self.active = window
+        self._used[window] = time.monotonic()
 
-    def listen(self) -> asyncio.Queue:
+    def listen(self, window: str = "main") -> asyncio.Queue:
         q: asyncio.Queue = asyncio.Queue(maxsize=20)
-        self._queues.add(q)
+        win = window if valid_window(window) else "main"
+        self._queues[q] = win
+        self._used.setdefault(win, time.monotonic() - 1e6)  # angemeldet, aber noch nie benutzt: hinten anstellen
         return q
 
     def drop(self, q: asyncio.Queue) -> None:
-        self._queues.discard(q)
+        win = self._queues.pop(q, None)
+        if win is not None and win not in self._queues.values():
+            self._used.pop(win, None)
 
     @property
     def listeners(self) -> int:
         return len(self._queues)
 
+    def _target(self, solo_ok: bool) -> str:
+        """Zuletzt benutztes offenes Fenster; Einzelfenster (solo-…) nur, wenn sie den Auftrag auch ausführen können."""
+        open_wins = set(self._queues.values())
+        cands = [w for w in open_wins if solo_ok or not w.startswith("solo-")] or list(open_wins)
+        if not cands:
+            return self.active
+        if self.active in cands:
+            return self.active
+        return max(cands, key=lambda w: self._used.get(w, 0.0))
+
     def send(self, cmd: RemoteCommand) -> dict[str, Any]:
-        event: dict[str, Any] = {"id": next(self._ids), "target": self.active}
+        # Seitenwechsel und Maximieren kann ein Einzelfenster nicht – dann das zuletzt benutzte Terminal-Fenster
+        target = self._target(solo_ok=cmd.command is not None)
+        event: dict[str, Any] = {"id": next(self._ids), "target": target}
         if cmd.command is not None:
             text = " ".join(cmd.command.split())
             if not COMMAND_RE.match(text):
@@ -82,7 +111,8 @@ class RemoteHub:
             event["maximize"] = bool(cmd.maximize)
         else:
             raise BadRequest("Leerer Auftrag: command, page oder maximize angeben.")
-        for q in list(self._queues):
+        receivers = [q for q, w in self._queues.items() if w == target]
+        for q in receivers:
             try:
                 q.put_nowait(event)
             except asyncio.QueueFull:  # Fenster hängt: ältesten Auftrag verwerfen
@@ -91,7 +121,7 @@ class RemoteHub:
                     q.put_nowait(event)
                 except (asyncio.QueueEmpty, asyncio.QueueFull):
                     pass
-        return {"delivered": len(self._queues), "target": self.active}
+        return {"delivered": len(receivers), "target": target}
 
 
 class DeckQuote(Model):
@@ -169,7 +199,7 @@ class DeckService:
             self._alerts(out)
         for region in ("us", "eu"):
             if f"stim_{region}" in parts:
-                out.stim[region] = self._stim_part(region)
+                out.stim[region] = await self._stim_part(region)
         return out
 
     async def _quotes(self, out: DeckData, tickers: list[str]) -> None:
@@ -181,7 +211,7 @@ class DeckService:
         out.quotes = [DeckQuote(ticker=q.ticker, name=q.name, last=q.last, change_pct=q.change_pct, high=q.high, low=q.low,
                               prev_close=q.prev_close, currency=q.currency) for q in qs]
 
-    def _stim_part(self, region: str) -> DeckStim:
+    async def _stim_part(self, region: str) -> DeckStim:
         """Stimmung ohne zu warten: Die Rechnung läuft im Hintergrund, die Taste zeigt das letzte fertige Ergebnis."""
         hit = self._stim.get(region)
         now = time.time()
@@ -195,6 +225,16 @@ class DeckService:
             task = asyncio.ensure_future(self.app.state.sentiment.stimmung(region))
             task.add_done_callback(lambda t: t.exception() if not t.cancelled() else None)  # Fehler nicht unbeachtet lassen
             self._stim[region] = (now, task)
+            if last is None:
+                # erster Abruf: liegt das Ergebnis schon im Zwischenspeicher (STIM war offen), kurz darauf warten statt „rechnet …“
+                try:
+                    await asyncio.wait_for(asyncio.shield(task), 1.5)
+                except (asyncio.TimeoutError, Exception):  # noqa: BLE001 – Fehler zeigt die Taste als „rechnet“, nichts bricht
+                    pass
+                res = self._stim_from(task)
+                if res.state == "ready":
+                    self._stim_last[region] = res
+                    return res
         # bis die neue Rechnung fertig ist (oder falls sie scheitert), das alte Ergebnis zeigen
         return last if last is not None else DeckStim()
 
@@ -226,6 +266,9 @@ class DeckService:
         urgent = [n for n in page.items if n.urgent and n.date >= cutoff[:19]]
         out.news = DeckNews(urgent=len(urgent), latest_id=urgent[0].id if urgent else None,
                             latest_title=urgent[0].title if urgent else None)
+
+    def forget_depot(self) -> None:
+        self._depot = None
 
     async def _depot_part(self, out: DeckData) -> None:
         async with self._depot_lock:

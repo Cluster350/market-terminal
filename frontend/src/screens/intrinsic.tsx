@@ -176,6 +176,7 @@ function Persona({ ticker, data, levers, onApply }: { ticker: string; data: Intr
   const [comment, setComment] = useState<CoachResult | null>(null);
   const [story, setStory] = useState("");
   const [sug, setSug] = useState<CoachResult | null>(null);
+  const [sugBase, setSugBase] = useState(""); // Hebel, für die der Vorschlag galt
   const [question, setQuestion] = useState("");
   const [chat, setChat] = useState<Chat[]>([]);
   const [busy, setBusy] = useState<"" | "kommentar" | "story" | "frage">("");
@@ -199,6 +200,7 @@ function Persona({ ticker, data, levers, onApply }: { ticker: string; data: Intr
       } else if (mode === "story") {
         const r = await askCoach(ticker, { mode, levers, text: story });
         setSug(r);
+        setSugBase(JSON.stringify(levers));
         setMeta(r);
       } else {
         const q = question.trim();
@@ -218,7 +220,9 @@ function Persona({ ticker, data, levers, onApply }: { ticker: string; data: Intr
   };
 
   const lv = (k: string) => data.levers.find((x) => x.key === k);
-  const s = sug?.suggestion;
+  // Hebel danach von Hand geändert: alter Vorschlag passt nicht mehr (Übernehmen würde die Änderung still zurückdrehen)
+  const s = sug && sugBase === JSON.stringify(levers) ? sug.suggestion : undefined;
+  const stale = !!sug?.suggestion && !s;
   return (
     <div className="dcf-persona">
       <div className="dcf-persona-h">
@@ -254,6 +258,7 @@ function Persona({ ticker, data, levers, onApply }: { ticker: string; data: Intr
         <button type="button" className="btn" disabled={!!busy || !story.trim()} onClick={() => run("story")}>
           {busy === "story" ? "übersetzt …" : "In Zahlen übersetzen"}
         </button>
+        {stale && <div className="small muted">Hebel seit dem Vorschlag geändert – bitte neu übersetzen lassen.</div>}
         {s && (
           <div className="dcf-sug">
             <table className="t" data-csv-skip>

@@ -26,9 +26,15 @@ describe("vwapSeries", () => {
       const ts = Date.parse(iso) / 1000;
       return { time: ts as Bar["time"], open: close, high: close, low: close, close, volume, ts };
     };
-    const v = vwapSeries([bar("2026-10-29T14:00:00Z", 10, 100), bar("2026-10-29T14:05:00Z", 20, 100), bar("2026-10-30T14:00:00Z", 30, 100)]);
+    const v = vwapSeries([
+      bar("2026-10-29T14:00:00Z", 10, 100), bar("2026-10-29T14:05:00Z", 20, 100),
+      bar("2026-10-30T14:00:00Z", 30, 100), bar("2026-10-30T14:05:00Z", 40, 100),
+    ]);
     expect(v[1].value).toBeCloseTo(15);
-    expect(v[2].value).toBeCloseTo(30); // neuer Tag: nicht (10+20+30)/3
+    expect(v[2].value).toBeCloseTo(30); // neuer Tag beginnt neu …
+    expect(v[1].color).toBe("rgba(0,0,0,0)"); // … und das Stück über die Nacht (ab dem letzten Punkt des Vortags) ist unsichtbar
+    expect(v[2].color).toBeUndefined();
+    expect(v[3].value).toBeCloseTo(35); // neuer Tag: nicht (10+20+30+40)/4
   });
 });
 

@@ -564,7 +564,7 @@ const ALL_INDICATORS = [
   { key: "inflation_consumer_prices_annual", label: "Inflation" },
   { key: "unemployment_total_percent", label: "Arbeitslosigkeit" },
   { key: "debt_percent_gdp", label: "Schulden/BIP" },
-  { key: "real_interest_rate", label: "Realzins" },
+  { key: "real_interest_rate", label: "Realzins (Weltbank)" },
   { key: "gdp_per_capita_usd", label: "BIP/Kopf" },
 ];
 

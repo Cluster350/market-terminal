@@ -45,8 +45,17 @@ export function NewsSignal() {
   // eigene Abfrage, die auch im Hintergrund-Tab weiterläuft (sonst käme keine Desktop-Benachrichtigung)
   const q = useQuery({
     queryKey: ["news-signal", params],
-    queryFn: () => api.news(params),
-    enabled: on && (settings.scope === "all" || mine.size > 0),
+    // „Watchlist + Depot“: zusätzlich der allgemeine Strom, damit Makro-Eilmeldungen (ohne Firmenbezug) ankommen
+    queryFn: async () => {
+      if (!tickers) return api.news(params);
+      const [own, general] = await Promise.all([
+        tickers.length ? api.news(params) : Promise.resolve({ items: [] as NewsItem[] }),
+        api.news({ limit: 40 }),
+      ]);
+      const seenIds = new Set(own.items.map((n) => n.id));
+      return { ...own, items: [...own.items, ...general.items.filter((n) => !seenIds.has(n.id) && n.urgent && n.symbols.length === 0)] };
+    },
+    enabled: on,
     refetchInterval: 60_000,
     refetchIntervalInBackground: true,
   });

@@ -376,6 +376,7 @@ export function FA({ ticker }: ScreenProps) {
   const [period, setPeriod] = useState<"annual" | "quarterly">("annual");
   const [stmt, setStmt] = useState<Stmt>("income");
   const q = useFinancials(isEquity(ticker) ? ticker : null, period);
+  const company = useCompany(isEquity(ticker) ? ticker : null);
   if (!isEquity(ticker)) return <NotForInstrument fn="FA" />;
   return (
     <>
@@ -405,7 +406,7 @@ export function FA({ ticker }: ScreenProps) {
       <div className="panel-body">
         <Q q={q}>
           {(f) => {
-            if (stmt === "picture") return <BalancePicture f={f} />;
+            if (stmt === "picture") return <BalancePicture f={f} financial={/financial|real estate/i.test(company.data?.sector ?? "")} />;
             const rows: StatementRow[] = f[stmt];
             if (!f.periods.length || !rows.length) return <Empty>Keine Finanzdaten für diesen Zeitraum.</Empty>;
             const cell = (r: StatementRow, v: number | null) =>

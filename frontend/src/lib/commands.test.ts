@@ -136,3 +136,11 @@ describe("Rohstoff-Generika in Bloomberg-Schreibweise", () => {
     expect(parseCommand("C 1 Comdty GP")).toEqual({ kind: "fn", fn: "GP", ticker: "CORN.COMM" });
   });
 });
+
+describe("Länderfunktionen ohne Zinskurve", () => {
+  it("GC/FWD mit Spanien oder Schweiz melden sich klar", () => {
+    expect(parseCommand("GC ES")).toEqual({ kind: "error", message: "GC: keine Zinskurve für Spanien. Verfügbar: US, DE, UK, FR, IT, JP." });
+    expect(parseCommand("FWD CH")?.kind).toBe("error");
+    expect(parseCommand("IT GC")).toEqual({ kind: "fn", fn: "GC", ticker: null, country: "IT" });
+  });
+});

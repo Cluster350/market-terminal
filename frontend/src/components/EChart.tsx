@@ -4,11 +4,11 @@ import { useEffect, useRef } from "react";
 import { chartDatasets, useCsvExport } from "../lib/exporter";
 import * as echarts from "echarts/core";
 import { BarChart, LineChart, MapChart, ScatterChart, TreemapChart } from "echarts/charts";
-import { DataZoomComponent, GraphicComponent, GridComponent, LegendComponent, MarkAreaComponent, MarkLineComponent, TooltipComponent, VisualMapContinuousComponent } from "echarts/components";
+import { DataZoomComponent, GraphicComponent, GridComponent, LegendComponent, MarkAreaComponent, MarkLineComponent, MarkPointComponent, TooltipComponent, VisualMapContinuousComponent } from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
 import { PAL } from "../theme/palette";
 
-echarts.use([LineChart, BarChart, ScatterChart, TreemapChart, MapChart, GraphicComponent, GridComponent, TooltipComponent, LegendComponent, DataZoomComponent, MarkLineComponent, MarkAreaComponent, VisualMapContinuousComponent, CanvasRenderer]);
+echarts.use([LineChart, BarChart, ScatterChart, TreemapChart, MapChart, GraphicComponent, GridComponent, TooltipComponent, LegendComponent, DataZoomComponent, MarkLineComponent, MarkPointComponent, MarkAreaComponent, VisualMapContinuousComponent, CanvasRenderer]);
 
 /** Kartenumrisse registrieren (Weltkarte WMAP). */
 export const registerMap = echarts.registerMap;

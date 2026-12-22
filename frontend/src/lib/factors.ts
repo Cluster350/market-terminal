@@ -69,7 +69,12 @@ export const FACTOR_COLORS: Record<string, string> = {
   size: PAL.c6, lowvol: PAL.c2, dividend: PAL.c1, equal: PAL.c4,
 };
 export const FACTOR_DASHED = new Set(["lowvol", "dividend", "equal"]);
-export const factorLine = (key: string) => (FACTOR_DASHED.has(key) ? ("dashed" as const) : ("solid" as const));
+/** Gestrichelt nur, wenn ein anderer gezeigter Faktor dieselbe Farbe durchgezogen trägt (in Europa fehlt z. B. Wachstum). */
+export function dashedKeys(keys: string[]): Set<string> {
+  const solid = new Set(keys.filter((k) => !FACTOR_DASHED.has(k)).map((k) => FACTOR_COLORS[k]));
+  return new Set(keys.filter((k) => FACTOR_DASHED.has(k) && solid.has(FACTOR_COLORS[k])));
+}
+export const factorLine = (key: string, dashed: Set<string>) => (dashed.has(key) ? ("dashed" as const) : ("solid" as const));
 
 export const useFactors = (region: FactorRegion) =>
   useQuery({

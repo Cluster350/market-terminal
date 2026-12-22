@@ -216,8 +216,8 @@ Futures (Index, Rohstoffe, Zinsen) sind mit der IBKR-Anbindung geplant: `docs/PL
 
 ## Kursmarken und Alarme (ALRT)
 
-Im Kurschart: **„＋ Marke“** setzt eine Marke mit Alarm, **„＋ Linie“** (oder Umschalt+Klick) nur
-eine Linie ohne Alarm. Marken lassen sich mit der Maus **verschieben** (Linie greifen, Zeiger ↕).
+Im Kurschart: **„＋ Marke“** setzt eine Marke mit Alarm, **„＋ Linie“** nur
+eine Linie ohne Alarm (nach „＋ Marke“ setzt Umschalt+Klick ebenfalls eine Linie). Marken lassen sich mit der Maus **verschieben** (Linie greifen, Zeiger ↕).
 Liegen Beschriftungen an der Preisachse zu dicht, bleibt nur die Linie; der Wert steht in der
 Markenleiste unter dem Chart.
 
@@ -249,7 +249,7 @@ Meldung in der Leseansicht. Eingestellt wird das in **TOP** in der Werkzeugleist
 | **aus** | kein Signal |
 | **Eilmeldungen** (Standard) | Meldungen mit EIL-Kennzeichen: drei schnelle, helle Töne, roter Hinweis ⚡ |
 | **Eil + kursrelevant (KI)** | zusätzlich Meldungen, die die KI als kursrelevant einstuft (Relevanz ab 2 von 3): weicher Gong, Hinweis 📰. Braucht die KI-Einordnung (LM Studio oder Demo-KI) |
-| **Watchlist + Depot** (Standard) / **alle Meldungen** | nur Meldungen zu eigenen Werten oder alle |
+| **Watchlist + Depot** (Standard) / **alle Meldungen** | nur Meldungen zu eigenen Werten oder alle; Makro-Eilmeldungen ohne Firmenbezug (Zinsentscheid, Inflation …) klingeln immer |
 | **Ton** | Ton an oder aus (der Hinweis kommt trotzdem); ▶ spielt den Ton zur Probe |
 
 - Gemeldet werden nur frische Meldungen (höchstens 30 Minuten alt), jede nur einmal. Beim
@@ -369,11 +369,11 @@ Auswahlfeld erreichbar). Region **USA** oder **Europa**.
   Tagen verglichen wird – ein Mittel ballt sich um 50, erst so stimmt „sorgloser als an X von 100 Tagen“. Farbe: blau =
   Angst, grau = gewöhnlich (Rang 30–70), magenta = Sorglosigkeit; große Marke unter 5 bzw. über 95.
 - **Bausteine USA (9):** VIX · ø Volatilität · Marktbreite (Anteil über 200-Tage-Schnitt) · Hochs/Tiefs (52 Wochen) ·
-  Trust (Anteil steigender Firmen) · Sichere Häfen (Aktien gegen Staatsanleihen, 20 Tage) · Put/Call ≈ · Risikoaufschlag ≈
-  · Nachrichtenton. **Europa (6):** dieselben ohne VIX, Put/Call und Risikoaufschlag.
+  Trust (Anteil steigender Firmen) · Sichere Häfen (Aktien gegen Staatsanleihen, 20 Tage) · Put/Call ≈ · Hochzins vs. Staat ≈
+  · Nachrichtenton. **Europa (6):** dieselben ohne VIX, Put/Call und Hochzins vs. Staat.
 - **Keine Ersatzgrößen:** Was es nur für die USA gibt, steht in Europa sichtbar als „nur USA“ und wird nicht durch etwas
   Ähnliches vertreten. Der Gesamtwert nennt, aus wie vielen Bausteinen er besteht.
-- **≈ Näherungen:** Put/Call aus den Optionsumsätzen auf SPY und QQQ, Risikoaufschlag aus den ETFs HYG gegen IEF – nicht
+- **≈ Näherungen:** Put/Call aus den Optionsumsätzen auf SPY und QQQ, Hochzins vs. Staat aus den ETFs HYG gegen IEF – nicht
   die offiziellen Zahlen. EODHD liefert nur die Optionskette von heute; das Terminal **zeichnet Put/Call deshalb täglich
   auf** (`stimmung/putcall.json` im Datenordner). Bis 250 Tage beisammen sind, steht dort „sammelt noch“ und Put/Call
   zählt noch nicht mit. Der Abruf kostet einmal täglich gut 100 API-Einheiten.
@@ -395,12 +395,14 @@ In `FA` gibt es neben GuV, Bilanz und Cashflow den Reiter **„Bilanzbild“** �
 
 - **Bilanzsäulen:** links Aktiva (wofür: Liquide Mittel, Forderungen, Vorräte, Sachanlagen, Goodwill & immaterielle Werte
   – gestrichelt, weil nicht greifbar – und Sonstiges), rechts Passiva (woher: kurz- und langfristige Verbindlichkeiten,
-  Eigenkapital). Höhe = Anteil an der Bilanzsumme, Beträge daneben. Der gelbe Streifen zeigt, welcher Teil der
+  Eigenkapital). Höhe = Anteil an der Bilanzsumme, Beträge daneben. Der helle Streifen zeigt, welcher Teil der
   Verbindlichkeiten Kredite und Anleihen sind. Über die Jahres-Chips jedes Jahr wählbar. Negatives Eigenkapital wird
   ausdrücklich gemeldet.
 - **Kennzahlen-Ampeln** mit Verlaufslinie: Eigenkapitalquote (solide ab 30 %), Liquidität 2. Grades (ab 1),
   Goodwill ÷ Eigenkapital (unter 50 %) und Nettoschulden ÷ EBITDA (unter 2; im Quartal mit den letzten vier
-  Quartalen). Faustregeln für Industrie- und Handelsfirmen – Banken, Versicherer und Immobilienfirmen sind anders gebaut.
+  Quartalen). Faustregeln für Industrie- und Handelsfirmen – Banken, Versicherer und Immobilienfirmen sind anders gebaut
+  (bei ihnen steht ein deutlicher Hinweis über den Ampeln). Ampeln und Brücke folgen dem gewählten Jahres-Chip;
+  bewertet wird der angezeigte, gerundete Wert.
 - **Wer finanziert die Firma?** Passiva in Prozent über die Jahre (Zahl = Eigenkapitalquote).
 - **Schulden gegen Kasse** je Jahr, darüber die Jahre, in denen der operative Gewinn die Nettoschulden tilgen würde.
 - **Eigenkapital-Brücke** (jährlich): Eigenkapital des Vorjahres → Gewinn → Dividenden → Rückkäufe → Sonstiges →
@@ -459,7 +461,10 @@ Einrichten (einmalig, Windows):
 Ändern: In der Stream-Deck-Software eine Taste anklicken – unten lassen sich Art, Wert (Ticker wie im Terminal, z. B.
 `SAP.XETRA`), Beschriftung oder Befehl einstellen. Die Terminal-Adresse (Standard `http://127.0.0.1:8000`) nur ändern,
 wenn in der `.env` ein anderer Port steht. Läuft das Terminal nicht, zeigen die Daten-Tasten „Terminal nicht offen“;
-ist kein Terminal-Fenster offen, zeigt ein Druck ein Warndreieck. Die Aufträge gehen an das zuletzt benutzte Fenster.
+ist kein Terminal-Fenster offen, zeigt ein Druck ein Warndreieck. Die Aufträge gehen an das zuletzt benutzte, noch
+offene Fenster – auch bei zwei Browser-Tabs nur an einen. Wurde ein Zusatzfenster geschlossen, übernimmt das zuletzt
+benutzte andere. Seitenwechsel und Maximieren gehen nie an ein Einzelfenster (FENSTER GP …), sondern an ein
+Terminal-Fenster. „Maximieren“ schaltet um (an/aus).
 
 Technik: Das Plugin (`streamdeck/`) spricht die Stream-Deck-Schnittstelle direkt (ohne Elgato-Bibliothek, läuft ab
 Stream Deck 6.5 mit Node 20), holt Daten über `GET /api/deck` und schickt Aufträge an `POST /api/remote`; das Terminal
@@ -974,7 +979,8 @@ Kursfunktionen; Panels ohne Planabdeckung zeigen eine klare Meldung.
   **Esc** Maximieren beenden bzw. im Panel zurück (z. B. nach HELP).
 - **Chart (GP):** Zeiträume 1T–MAX (Rendite gegen den Schluss vor Periodenbeginn), SMA 20/50/200,
   Bollinger 20, RSI 14 als eigener Bereich, Earnings-Marker (E, grün/rot), intraday VWAP und
-  Vortagesschluss, Vergleich mit Index oder bis zu vier Werten (Renditen in bp). Die Einstellungen
+  Vortagesschluss, Vergleich mit Index oder bis zu vier Werten (Veränderung in %). Der VWAP beginnt an jedem Handelstag neu; ohne
+  Umsätze (Devisen, Krypto) steht „VWAP: kein Volumen“. Der RSI hat eine feste Skala 0–100. Die Einstellungen
   bleiben über Seitenwechsel und Neuladen erhalten.
 - **Watchlist (W):** sortierbar, mit 1T/1M/YTD, Volumen und Stand.
 - Ein Klick auf einen Ticker (Tabellen, News, Heatmap, Laufband) macht ihn zum aktiven
@@ -988,7 +994,8 @@ CSS-Variablen in `frontend/src/theme/terminal.css`; ein Test prüft, dass beide 
 
 - **Grün / Rot / Gelb** bedeuten nur „gut / schlecht / genauer hinsehen“ bzw. „steigt / fällt“ – nie bloß „Linie Nr. 3“.
 - **Linien in Diagrammen** bekommen der Reihe nach Bernstein, Blau, Hellgrau (Bezug, z. B. Markt), Rosa, Petrol,
-  Indigo. Ab der siebten Linie wiederholen sich die Farben **gestrichelt** (in FCTR: Ring statt Punkt in der Tabelle).
+  Indigo. Ab der siebten Linie wiederholen sich die Farben **gestrichelt** (in FCTR nur, wenn eine Farbe wirklich doppelt
+  vorkommt: Ring statt Punkt in der Tabelle).
 - **Bilanzbild:** Vermögen kühl (hellblau = Kasse bis dunkelblau = Sachanlagen), Schulden warm (hell = kurzfristig,
   Kupfer = langfristig), Eigenkapital silber, Goodwill schraffiert.
 - **Stimmung (STIM):** Blau = Angst, Grau = gewöhnlich, Rosa = Sorglosigkeit.

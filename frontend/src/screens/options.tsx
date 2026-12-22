@@ -222,12 +222,12 @@ function OverviewView({ o, onOpen }: { o: OptionsOverview; onOpen: (c: ActiveCon
     ],
   };
   const termOption: EOption = {
-    grid: { left: 44, right: 12, top: 24, bottom: 26 },
+    grid: { left: 44, right: 12, top: 24, bottom: 36 },
     legend: { top: 0, right: 6, textStyle: { color: "#8f8f8f", fontSize: 10 }, itemHeight: 2 },
     tooltip: { ...TIP, trigger: "axis", valueFormatter: (v: number) => `${fmt(v, 1)} %` },
-    xAxis: { type: "value", name: "Tage", nameTextStyle: { color: "#8f8f8f", fontSize: 10 }, ...AXIS, min: 0 },
+    xAxis: { type: "value", name: "Tage bis Verfall", nameLocation: "middle", nameGap: 20, nameTextStyle: { color: "#8f8f8f", fontSize: 10 }, ...AXIS, min: 0 },
     // Luft nach oben, damit die E-Markierung am Earnings-Verfall nicht abgeschnitten wird
-    yAxis: { type: "value", scale: true, ...AXIS, max: (v: { max: number }) => Math.ceil(v.max * 1.12) },
+    yAxis: { type: "value", scale: true, ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (v: number) => `${fmt(v, 0)} %` }, max: (v: { max: number }) => Math.ceil(v.max * 1.12) },
     series: [
       {
         name: "ATM-IV", type: "line", data: o.expirations.filter((e) => e.atmIv).map((e) => [e.dte, e.atmIv! * 100]), symbolSize: 5, lineStyle: { color: "#66b8ff", width: 1.6 }, itemStyle: { color: "#66b8ff" },
@@ -377,11 +377,11 @@ function ChainView({ ticker, exp }: { ticker: string; exp: string | null }) {
 function VolView({ o, onPick }: { o: OptionsOverview; onPick: (exp: string) => void }) {
   const f = o.focus!;
   const smile: EOption = {
-    grid: { left: 44, right: 12, top: 24, bottom: 26 },
+    grid: { left: 44, right: 12, top: 24, bottom: 36 },
     legend: { top: 0, right: 6, textStyle: { color: "#8f8f8f", fontSize: 10 }, itemHeight: 2 },
     tooltip: { ...TIP, trigger: "axis", valueFormatter: (v: number) => `${fmt(v, 1)} %` },
-    xAxis: { type: "value", scale: true, name: "Strike", nameTextStyle: { color: "#8f8f8f", fontSize: 10 }, ...AXIS },
-    yAxis: { type: "value", scale: true, ...AXIS },
+    xAxis: { type: "value", scale: true, name: "Basispreis (Strike)", nameLocation: "middle", nameGap: 20, nameTextStyle: { color: "#8f8f8f", fontSize: 10 }, ...AXIS },
+    yAxis: { type: "value", scale: true, ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (v: number) => `${fmt(v, 0)} %` } },
     series: [
       { name: "Call-IV", type: "line", data: o.smile.filter((p) => p.callIv).map((p) => [p.strike, p.callIv! * 100]), symbolSize: 3, lineStyle: { color: "#29d17d", width: 1.2 }, itemStyle: { color: "#29d17d" } },
       {

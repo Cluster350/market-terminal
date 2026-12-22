@@ -299,7 +299,7 @@ function Decomposition({ d }: { d: SentimentResult }) {
       <div className="notes">
         Gleich gewichtet: jeder der {n} Bausteine trägt 1/{n} bei. Summe = Mittel der Bausteine {rankText(d.total.mean)}. Weil sich ein Mittel um 50 ballt,
         wird es selbst noch mit allen früheren Tagen verglichen – daraus der Gesamtwert {rankText(d.total.value)}. ≈ = Näherung (berechnet, nicht die offizielle Zahl).
-        {d.region === "eu" ? " VIX, Put/Call und Risikoaufschlag gibt es nur für die USA – sie fehlen hier, statt durch Ähnliches ersetzt zu werden." : ""}
+        {d.region === "eu" ? " VIX, Put/Call und Hochzins vs. Staat gibt es nur für die USA – sie fehlen hier, statt durch Ähnliches ersetzt zu werden." : ""}
       </div>
     </div>
   );

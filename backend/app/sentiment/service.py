@@ -2,7 +2,7 @@
 
 Jeder Baustein wird mit allen früheren Tagen seit 2015 verglichen (Rang 0–100, hoch = sorglos); der Gesamtwert ist das
 gleich gewichtete Mittel der Bausteine der Region. Keine Ersatzgrößen: Was es nur für die USA gibt (VIX, Put/Call,
-Risikoaufschlag), fehlt in Europa sichtbar („nur USA“) statt durch etwas Ähnliches vertreten zu werden.
+Hochzins vs. Staat), fehlt in Europa sichtbar („nur USA“) statt durch etwas Ähnliches vertreten zu werden.
 """
 
 from __future__ import annotations
@@ -80,8 +80,8 @@ COMPS = [
     Comp("putcall", "Put/Call", "ratio", True, us_only=True, approx=True,
          explain="Umsatz in Puts geteilt durch Umsatz in Calls auf S&P 500 und Nasdaq 100 (SPY, QQQ), 10-Tage-Schnitt. "
                  "Viele Puts = Absicherung, Angst. Näherung, nicht die offizielle Zahl der CBOE."),
-    Comp("risiko", "Risikoaufschlag", "pp", False, us_only=True, approx=True,
-         explain="Hochzinsanleihen (HYG) gegen Staatsanleihen (IEF) über 20 Tage. Bleiben Hochzinsanleihen zurück, "
+    Comp("risiko", "Hochzins vs. Staat", "pp", False, us_only=True, approx=True,
+         explain="Rendite von Hochzinsanleihen (HYG) minus Staatsanleihen (IEF) über 20 Tage. Positiv = Anleger greifen zu riskanten Anleihen (Gier); bleiben Hochzinsanleihen zurück, "
                  "verlangen Anleger mehr Aufschlag – Angst. Näherung über ETF-Kurse, nicht der offizielle Spread."),
     Comp("news", "Nachrichtenton", "tone", False,
          explain=f"Ton der Nachrichten über die (bis zu) {NEWS_FIRMS} größten Firmen der Region (−1 negativ … +1 positiv, "
@@ -434,6 +434,8 @@ class SentimentService:
         # Wortstufen und die Fünftel im Rückblick stimmen, wird das Mittel selbst gegen seine Geschichte eingeordnet.
         mean, count = C.combine(ranks, keys)
         total = C.expanding_rank(mean)
+        # Der Gesamtwert vergleicht mit dem Mittel der Bausteine – das gibt es erst, wenn die Bausteine einen Rang haben
+        mean_since = next((d[:4] for d, m in zip(dates, mean) if m is not None), start_year)
         tv = _last(total)
 
         trend_raw = [(x / s - 1) * 100 if x is not None and s else None for x, s in zip(idx, C.sma(idx, 125))]
@@ -445,7 +447,7 @@ class SentimentService:
         last12 = [x for x in total[-252:] if x is not None]
         word = C.word(tv)
         tot = SentTotal(value=tv, mean=_last(mean), word=word,
-                        sentence=(f"Sorgloser als an {round(tv)} von 100 Tagen seit {start_year}" if tv is not None else "Noch zu wenig Verlauf für einen Gesamtwert."),
+                        sentence=(f"Sorgloser als an {round(tv)} von 100 Tagen seit {mean_since}" if tv is not None else "Noch zu wenig Verlauf für einen Gesamtwert."),
                         w1=_last(total, 5), m1=_last(total, 21), y1=_last(total, 252),
                         low12=min(last12) if last12 else None, high12=max(last12) if last12 else None,
                         n=count[-1] if count else 0, n_total=len(keys))

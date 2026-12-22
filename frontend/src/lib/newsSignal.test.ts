@@ -28,6 +28,11 @@ describe("Nachrichten-Signal: Entscheidung je Meldung", () => {
     expect(judge(other, set({ scope: "all" }), mine, undefined, false, 0)).toBe("signal");
     expect(judge(own, set({ mode: "off" }), mine, undefined, false, 0)).toBe("skip");
   });
+  it("Makro-Eilmeldungen (ohne Firmenbezug) klingeln auch bei „Watchlist + Depot“", () => {
+    const macro = news({ urgent: true, symbols: [] });
+    expect(judge(macro, DEFAULT_SIGNAL, mine, undefined, false, 0)).toBe("signal");
+    expect(judge(news({ urgent: false, symbols: [] }), DEFAULT_SIGNAL, mine, undefined, false, 0)).toBe("skip");
+  });
 
   it("normale Meldungen nur im Modus „wichtig“ mit KI-Relevanz ab 2", () => {
     const n = news();

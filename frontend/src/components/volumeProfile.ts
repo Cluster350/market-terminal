@@ -13,7 +13,7 @@ import type {
 } from "lightweight-charts";
 import type { Profile } from "../lib/profile";
 
-const WIDTH_SHARE = 0.24; // Anteil der Chartbreite für den längsten Balken
+const WIDTH_SHARE = 0.15; // Anteil der Chartbreite für den längsten Balken (schmal: die jüngsten Kerzen bleiben lesbar)
 
 class Renderer implements ISeriesPrimitivePaneRenderer {
   constructor(private profile: Profile | null, private series: ISeriesApi<SeriesType> | null) {}
@@ -38,11 +38,11 @@ class Renderer implements ISeriesPrimitivePaneRenderer {
         const w = (full * l.volume) / maxV;
         const inVa = i >= p.vaLow && i <= p.vaHigh;
         if (i === p.pocIndex) {
-          ctx.fillStyle = "rgba(255, 160, 40, 0.78)";
+          ctx.fillStyle = "rgba(255, 160, 40, 0.6)";
           ctx.fillRect(right - w, top, w, h);
           return;
         }
-        const a = inVa ? 0.4 : 0.16;
+        const a = inVa ? 0.28 : 0.12;
         const wUp = (w * l.up) / l.volume;
         ctx.fillStyle = `rgba(41, 209, 125, ${a})`;
         ctx.fillRect(right - w, top, wUp, h);

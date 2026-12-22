@@ -7,7 +7,7 @@ import { Change, Empty, ErrorState, Loading, Seg } from "../components/ui";
 import { IS_STATIC } from "../lib/api";
 import { monthsBack, normalized } from "../lib/crypto";
 import { useCsvExport } from "../lib/exporter";
-import { FACTOR_COLORS, FACTOR_DASHED, factorLine, PERIOD_LABEL, PERIODS, relativeLine, useFactors, type FactorOverview, type FactorRegion, type FactorRow } from "../lib/factors";
+import { dashedKeys, FACTOR_COLORS, factorLine, PERIOD_LABEL, PERIODS, relativeLine, useFactors, type FactorOverview, type FactorRegion, type FactorRow } from "../lib/factors";
 import { DASH, displayTicker, fmt, fmtDate, fmtPrice, isNum, tone } from "../lib/format";
 import { isOneOf, usePersistentState } from "../lib/persist";
 import { intradayNormalized, intradayRatio, useIntradaySet } from "../lib/intradayLines";
@@ -31,6 +31,7 @@ function chartOption(o: FactorOverview, view: View, months: number): EOption | n
   if (!o.t.length) return null;
   const from = monthsBack(o.t[o.t.length - 1], months);
   const market = o.lines.market ?? [];
+  const dashed = dashedKeys(o.rows.map((r) => r.key));
   const series: Record<string, unknown>[] = o.rows.map((r, i) => {
     const line = view === "rel" ? relativeLine(o.t, o.lines[r.key] ?? [], market) : { t: o.t, v: o.lines[r.key] ?? [] };
     return {
@@ -38,7 +39,7 @@ function chartOption(o: FactorOverview, view: View, months: number): EOption | n
       type: "line",
       showSymbol: false,
       data: normalized(line, from),
-      lineStyle: { width: 1.4, color: FACTOR_COLORS[r.key] ?? PAL.c3, type: factorLine(r.key) },
+      lineStyle: { width: 1.4, color: FACTOR_COLORS[r.key] ?? PAL.c3, type: factorLine(r.key, dashed) },
       itemStyle: { color: FACTOR_COLORS[r.key] ?? PAL.c3 },
       // Linie „Markt = 100“: darüber läuft der Stil besser als der Markt
       markLine: view === "rel" && i === 0 ? { silent: true, symbol: "none", lineStyle: { color: "#555", type: "dashed" }, data: [{ yAxis: 100 }], label: { show: false } } : undefined,
@@ -56,8 +57,9 @@ function chartOption(o: FactorOverview, view: View, months: number): EOption | n
   }
   return {
     animation: false,
-    grid: { left: 46, right: 12, top: 28, bottom: 22 },
-    legend: { type: "scroll", top: 0, textStyle: { color: "#8f8f8f", fontSize: 10 }, itemHeight: 6, pageTextStyle: { color: "#8f8f8f" } },
+    grid: { left: 46, right: 12, top: 46, bottom: 22 },
+    // alle Linien auf einen Blick (nicht blättern); breitere Symbole, damit Strichelung erkennbar ist
+    legend: { type: "plain", top: 0, textStyle: { color: "#8f8f8f", fontSize: 10 }, itemWidth: 22, itemHeight: 6, itemGap: 8 },
     tooltip: { ...TOOLTIP, trigger: "axis", valueFormatter: (v: number) => (isNum(v) ? fmt(v, 1) : DASH) },
     xAxis: { type: "time", ...AXIS, axisLabel: { ...AXIS.axisLabel, hideOverlap: true } },
     yAxis: { type: "value", scale: true, ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (v: number) => fmt(v, 0) } },
@@ -70,12 +72,13 @@ function intradayOption(o: FactorOverview, view: View, sets: (Intraday | undefin
   const market = sets[0];
   if (!market || !market.t.length) return null;
   const from = market.t[0];
+  const dashed = dashedKeys(o.rows.map((r) => r.key));
   const series: Record<string, unknown>[] = o.rows.map((r, i) => ({
     name: r.label,
     type: "line",
     showSymbol: false,
     data: view === "rel" ? intradayRatio(sets[i + 1], market, from) : intradayNormalized(sets[i + 1], from),
-    lineStyle: { width: 1.4, color: FACTOR_COLORS[r.key] ?? PAL.c3, type: factorLine(r.key) },
+    lineStyle: { width: 1.4, color: FACTOR_COLORS[r.key] ?? PAL.c3, type: factorLine(r.key, dashed) },
     itemStyle: { color: FACTOR_COLORS[r.key] ?? PAL.c3 },
     markLine: view === "rel" && i === 0 ? { silent: true, symbol: "none", lineStyle: { color: "#555", type: "dashed" }, data: [{ yAxis: 100 }], label: { show: false } } : undefined,
   }));
@@ -87,8 +90,9 @@ function intradayOption(o: FactorOverview, view: View, sets: (Intraday | undefin
   }
   return {
     animation: false,
-    grid: { left: 46, right: 12, top: 28, bottom: 22 },
-    legend: { type: "scroll", top: 0, textStyle: { color: "#8f8f8f", fontSize: 10 }, itemHeight: 6, pageTextStyle: { color: "#8f8f8f" } },
+    grid: { left: 46, right: 12, top: 46, bottom: 22 },
+    // alle Linien auf einen Blick (nicht blättern); breitere Symbole, damit Strichelung erkennbar ist
+    legend: { type: "plain", top: 0, textStyle: { color: "#8f8f8f", fontSize: 10 }, itemWidth: 22, itemHeight: 6, itemGap: 8 },
     tooltip: { ...TOOLTIP, trigger: "axis", valueFormatter: (v: number) => (isNum(v) ? fmt(v, 2) : DASH) },
     xAxis: { type: "time", ...AXIS, axisLabel: { ...AXIS.axisLabel, hideOverlap: true } },
     yAxis: { type: "value", scale: true, ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (v: number) => fmt(v, 1) } },
@@ -131,6 +135,7 @@ export function FCTR(_: ScreenProps) {
 
   if (IS_STATIC) return <Empty>Die Faktoren brauchen den Terminal-Server (in der statischen Demo nicht verfügbar).</Empty>;
   const vals = (r: FactorRow) => (view === "rel" && r.key !== "market" ? r.rel : r.abs);
+  const dashedRows = dashedKeys((o?.rows ?? []).map((r) => r.key));
 
   return (
     <div className="panel-body flush">
@@ -192,8 +197,8 @@ export function FCTR(_: ScreenProps) {
                       onClick={() => ws.setSecurity(r.ticker, { open: "GP", stay: true })}
                     >
                       <td title={r.help ? `${r.label}: ${r.help}\n${r.name}${r.isin ? ` · ISIN ${r.isin}` : ""}` : r.name}>
-                        <span className="fctr-dot" style={FACTOR_DASHED.has(r.key) ? { background: "transparent", boxShadow: `inset 0 0 0 2px ${FACTOR_COLORS[r.key]}` } : { background: FACTOR_COLORS[r.key] ?? PAL.muted }}
-                          title={FACTOR_DASHED.has(r.key) ? "Ring = im Diagramm gestrichelte Linie" : undefined} /> <b>{r.label}</b>
+                        <span className="fctr-dot" style={dashedRows.has(r.key) ? { background: "transparent", boxShadow: `inset 0 0 0 2px ${FACTOR_COLORS[r.key]}` } : { background: FACTOR_COLORS[r.key] ?? PAL.muted }}
+                          title={dashedRows.has(r.key) ? "Ring = im Diagramm gestrichelte Linie" : undefined} /> <b>{r.label}</b>
                       </td>
                       <td className="col-opt1 muted" title={r.name}>{displayTicker(r.ticker)}</td>
                       <td className="num">{fmtPrice(r.last)}</td>

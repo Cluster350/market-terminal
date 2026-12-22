@@ -355,7 +355,7 @@ export interface ScreenBody {
 
 const liveApi = {
   status: () => request<Status>("/status"),
-  search: (q: string) => request<SearchHit[]>(`/search${qs({ q, limit: 12 })}`),
+  search: (q: string) => request<SearchHit[]>(`/search${qs({ q: q.trim().slice(0, 40), limit: 12 })}`),
   quotes: (tickers: string[]) => request<Quote[]>(`/quotes${qs({ tickers: tickers.join(",") })}`),
   history: (t: string) => request<History>(`/history/${enc(t)}`),
   intraday: (t: string, days: number, interval: Interval = "5m") => request<Intraday>(`/intraday/${enc(t)}${qs({ days, interval })}`),

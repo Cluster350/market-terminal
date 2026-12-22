@@ -487,10 +487,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         if (existing >= 0) {
           // Die Funktion ist schon offen: dorthin wechseln statt ein anderes Panel zu überschreiben
           dispatch({ type: "active", index: existing });
+          if (state.maximized !== null && state.maximized !== existing) dispatch({ type: "maximize", index: null });
         } else {
           // Auf derselben Seite das Nachbarpanel nutzen, nicht die angeklickte Liste selbst
           const act = state.active[page];
-          dispatch({ type: "fn", fn: opts.open, panel: opts.stay && panels.length > 1 ? (act + 1) % panels.length : act });
+          const target = opts.stay && panels.length > 1 ? (act + 1) % panels.length : act;
+          dispatch({ type: "fn", fn: opts.open, panel: target });
+          // Liste maximiert (z. B. CRYP): sonst öffnete der Klick den Chart unsichtbar dahinter
+          if (state.maximized !== null && state.maximized !== target) dispatch({ type: "maximize", index: null });
         }
       } else if (!pageHasTickerPanel && state.window === "main" && !opts?.stay) {
         // Im Hauptfenster zur Aktienseite wechseln; Zusatzfenster bleiben, wo sie sind,
@@ -498,7 +502,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         dispatch({ type: "page", page: "equity" });
       }
     },
-    [state.page, state.pages, state.window, state.active],
+    [state.page, state.pages, state.window, state.active, state.maximized],
   );
 
   const api = useMemo<WorkspaceApi>(

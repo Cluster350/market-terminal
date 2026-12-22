@@ -1,7 +1,7 @@
 // Funktionskürzel und Befehlszeilen-Parser.
 
 import { displayTicker } from "./format";
-import { countryCode } from "./intents";
+import { countryCode, CURVE_COUNTRIES } from "./intents";
 
 export type FnCode =
   | "GP" | "DES" | "HP" | "FA" | "ERN" | "DVD" | "ANR" | "CN"
@@ -208,7 +208,12 @@ export function parseCommand(input: string): Command | null {
     for (const [f, c] of [[tokens[1], tokens[0]], [tokens[0], tokens[1]]]) {
       const code = resolveFn(f);
       const country = countryCode(c);
-      if (code && country && COUNTRY_FNS.includes(code)) return { kind: "fn", fn: code, ticker: null, country };
+      if (code && country && COUNTRY_FNS.includes(code)) {
+        // Zinskurven gibt es nur für sechs Länder – sonst klar sagen statt still die USA zu zeigen
+        if ((code === "GC" || code === "FWD") && !(CURVE_COUNTRIES as readonly string[]).includes(country))
+          return { kind: "error", message: `${code}: keine Zinskurve für ${({ ES: "Spanien", CH: "die Schweiz", CN: "China", EU: "den Euroraum" } as Record<string, string>)[country] ?? country}. Verfügbar: ${CURVE_COUNTRIES.join(", ")}.` };
+        return { kind: "fn", fn: code, ticker: null, country };
+      }
     }
   }
   const fn = resolveFn(last);

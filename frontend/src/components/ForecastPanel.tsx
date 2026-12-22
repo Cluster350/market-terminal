@@ -35,10 +35,10 @@ export function fanOption(r: ForecastResult, maxHist = 36): EOption {
   const unit = r.unit && r.unit !== "USD" ? ` ${r.unit}` : "";
   const hidden = { lineStyle: { opacity: 0 }, symbol: "none", silent: true, tooltip: { show: false } };
   const series: unknown[] = [
-    { name: "80-%-Unterkante", type: "line", stack: "b80", data: d.lo80, ...hidden },
-    { name: "80-%-Band", type: "line", stack: "b80", data: d.band80, ...hidden, areaStyle: { color: "rgba(255,160,40,0.13)" } },
-    { name: "50-%-Unterkante", type: "line", stack: "b50", data: d.lo50, ...hidden },
-    { name: "50-%-Band", type: "line", stack: "b50", data: d.band50, ...hidden, areaStyle: { color: "rgba(255,160,40,0.28)" } },
+    { name: "80-%-Unterkante", type: "line", stack: "b80", stackStrategy: "all", data: d.lo80, ...hidden },
+    { name: "80-%-Band", type: "line", stack: "b80", stackStrategy: "all", data: d.band80, ...hidden, areaStyle: { color: "rgba(255,160,40,0.13)" } },
+    { name: "50-%-Unterkante", type: "line", stack: "b50", stackStrategy: "all", data: d.lo50, ...hidden },
+    { name: "50-%-Band", type: "line", stack: "b50", stackStrategy: "all", data: d.band50, ...hidden, areaStyle: { color: "rgba(255,160,40,0.28)" } },
     {
       name: "Ist", type: "line", data: d.hist, symbol: "circle", symbolSize: 3, showSymbol: d.categories.length < 40,
       lineStyle: { color: "#d8d8d8", width: 1.5 }, itemStyle: { color: "#d8d8d8" },

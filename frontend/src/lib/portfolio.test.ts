@@ -137,3 +137,14 @@ describe("Seite DEPOT", () => {
     expect(parseNear("abc", 1)).toBeNull();
   });
 });
+
+describe("Verkauf über den Bestand hinaus", () => {
+  it("neue Gegenposition zum Kurs des Geschäfts, nicht zum alten Einstand", () => {
+    const pos = (ticker: string, quantity: number, cost: number | null) => ({ id: ticker + quantity, ticker, quantity, cost, opened: null, note: "", currency: "USD" }) as Position;
+    const { positions } = mergePosition([pos("A.US", 67, 245.37)], pos("A.US", -100, 140));
+    expect(positions[0].quantity).toBe(-33);
+    expect(positions[0].cost).toBe(140);
+    // Teilverkauf: Einstand des Rests bleibt
+    expect(mergePosition([pos("A.US", 67, 245.37)], pos("A.US", -10, 140)).positions[0].cost).toBe(245.37);
+  });
+});

@@ -91,11 +91,12 @@ export const GLOSSARY: Record<string, string> = {
   Trust: "Anteil der Firmen, die am Tag gestiegen sind, als 10-Tage-Schnitt – ruhiger als die einzelnen Tageswerte.",
   "A/D-Linie": "Advance/Decline-Linie: steigende minus fallende Firmen, Tag für Tag aufsummiert. Steigt der Index, die A/D-Linie aber nicht, tragen nur wenige Werte den Anstieg.",
   Breadth: "Anteil des Handelsvolumens, der auf steigende Firmen entfällt (10-Tage-Schnitt).",
+  VIX: "Volatilitätsindex der CBOE: die Schwankung, die Optionen auf den S&P 500 für die nächsten 30 Tage einpreisen (in % pro Jahr). Um 12–15 ruhig, über 25 nervös, über 40 Panik. Oft „Angstbarometer“ genannt.",
   TRIN: "Arms-Index: (steigende ÷ fallende Firmen) geteilt durch (Volumen steigender ÷ Volumen fallender). Über 1 drängt das Volumen in fallende Werte. Schwankt stark, deshalb nur zur Ansicht.",
   "ø Volatilität": "Durchschnittliche Tagesschwankung der Einzelaktien einer Region über 20 Tage. Gibt es für jede Region gleich – kein Ersatz für den VIX.",
   "Sichere Häfen": "Aktien der Region gegen Staatsanleihen der Region über 20 Tage. Laufen Anleihen besser, suchen Anleger Sicherheit.",
   "Put/Call": "Umsatz in Puts geteilt durch Umsatz in Calls (hier: Optionen auf SPY und QQQ, 10-Tage-Schnitt). Hoch = viel Absicherung, Angst. Im Terminal eine Näherung (≈), nicht die offizielle CBOE-Zahl.",
-  Risikoaufschlag: "Hochzinsanleihen gegen Staatsanleihen über 20 Tage (ETFs HYG und IEF). Bleiben Hochzinsanleihen zurück, verlangen Anleger mehr Aufschlag. Näherung (≈) über ETF-Kurse, nicht der offizielle Spread.",
+  "Hochzins vs. Staat": "Rendite von Hochzinsanleihen minus Staatsanleihen über 20 Tage (ETFs HYG und IEF). Positiv = Anleger greifen zu riskanten Anleihen; bleiben Hochzinsanleihen zurück, verlangen Anleger mehr Aufschlag (Angst). Näherung (≈) über ETF-Kurse, nicht der offizielle Spread.",
   Nachrichtenton: "Ton der Nachrichten über die 30 größten Firmen einer Region (−1 negativ … +1 positiv, nach Börsenwert gewichtet, 10-Tage-Schnitt), aus der Textauswertung von EODHD.",
   Saisonalität: "Wiederkehrende Kalendermuster eines Werts: Wochentage, Monate, Monatswechsel, durchschnittlicher Jahresverlauf (Funktion SAIS). Muster der Vergangenheit müssen sich nicht wiederholen.",
   "Vergleich zum Zufall": "Permutationstest: Die Renditen bleiben, nur Wochentag bzw. Monat werden tausendfach zufällig neu verteilt. Ist das echte Muster ausgeprägter als fast alle Zufallsmischungen, gilt es als deutlich. Gemessen wird das ganze Muster, weil bei 12 Monaten fast immer einer zufällig auffällt.",
@@ -110,6 +111,9 @@ export function explain(term: string): string | undefined {
 }
 
 const SYNONYMS: Record<string, string> = {
+  "angst und gier": "Angst & Gier", "fear & greed": "Angst & Gier", "fear and greed": "Angst & Gier",
+  "put/call-ratio": "Put/Call-Verhältnis", "put-call-ratio": "Put/Call-Verhältnis", "put/call ratio": "Put/Call-Verhältnis",
+  "arms-index": "TRIN", "breite": "Marktbreite", "volatilitätsindex": "VIX",
   "put-option": "Put", "putoption": "Put", "puts": "Put", "verkaufsoption": "Put",
   "call-option": "Call", "calloption": "Call", "calls": "Call", "kaufoption": "Call",
   optionen: "Option", "basispreis": "Strike", "ausübungspreis": "Strike", "strike-preis": "Strike",

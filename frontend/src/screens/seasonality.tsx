@@ -83,8 +83,11 @@ function pathOption(s: Seasonality): EOption {
   };
 }
 
-function barOption(b: SeasonBlock, short: (label: string) => string, digits: number): EOption {
+function barOption(b: SeasonBlock, short: (label: string) => string, minDigits: number): EOption {
   const faint = b.verdict === "zufall" || b.verdict === "wenig";
+  // kleine Werte (z. B. Devisen je Wochentag ≈ 0,01 %): mehr Nachkommastellen, sonst stünde auf der Achse fünfmal „0,00“
+  const big = Math.max(1e-9, ...b.groups.map((g) => Math.abs(g.mean ?? 0)));
+  const digits = Math.min(4, Math.max(minDigits, Math.ceil(-Math.log10(big)) + 1));
   return {
     animation: false,
     grid: { left: 44, right: 8, top: 8, bottom: 20 },
@@ -212,7 +215,7 @@ export function SAIS({ ticker }: ScreenProps) {
         <span className="spacer" />
         {s && (
           <span className="muted sais-meta" title={s.name}>
-            {displayTicker(s.ticker)} · {fmtDate(s.first)} – {fmtDate(s.last)} · {s.years} volle Jahre
+            {displayTicker(s.ticker)} · {fmtDate(s.first)} – {fmtDate(s.last)} · <span title="Der Jahresverlauf nutzt nur volle Kalenderjahre; Monate, Wochentage und Monatswechsel nutzen den ganzen Zeitraum (deshalb kann n dort größer sein).">{s.years} volle Kalenderjahre</span>
           </span>
         )}
       </div>

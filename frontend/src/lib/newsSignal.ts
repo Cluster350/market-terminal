@@ -55,7 +55,9 @@ export function judge(
   maxWaitMs = 180_000, // lokale KI braucht bei voller Warteschlange etwas; Hintergrund-Tabs fragen seltener
 ): Verdict {
   if (s.mode === "off") return "skip";
-  if (s.scope === "mine" && !concernsMine(n, mine)) return "skip";
+  // Makro-Eilmeldungen (Zinsentscheid, Inflation …) betreffen jedes Depot – sie klingeln auch bei „Watchlist + Depot“
+  const macroUrgent = n.urgent && n.symbols.length === 0;
+  if (s.scope === "mine" && !macroUrgent && !concernsMine(n, mine)) return "skip";
   if (n.urgent) return "signal";
   if (s.mode !== "important" || !aiOn) return "skip";
   if (insight) return insight.relevance >= 2 ? "signal" : "skip";

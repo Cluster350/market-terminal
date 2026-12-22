@@ -52,6 +52,12 @@ export default function App() {
           return;
         }
       }
+      if (typing && e.key === "Escape" && !target.closest(".cmd")) {
+        // Esc in einem Eingabefeld (Watchlist, Depot, Alarm …): Feld verlassen, zurück zur Befehlszeile
+        target.blur();
+        window.dispatchEvent(new CustomEvent(FOCUS_EVENT));
+        return;
+      }
       if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
       // Auswahlfelder, Checkboxen usw. behalten nach einem Klick den Fokus. Getippte Befehle
       // gehören trotzdem in die Befehlszeile – sonst springt die Tippsuche eines Auswahlfelds

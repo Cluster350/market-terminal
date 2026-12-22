@@ -442,7 +442,7 @@ def build(inp: Inputs, params: Params, overrides: dict[str, Any], *, simulate: b
     if lev.failure_prob > 0:
         b.append(IvRow(label="nach Ausfallwahrscheinlichkeit", value=out.operating_value_adj,
                        note=f"{lev.failure_prob * 100:.0f} % Ausfall, Erlös {lev.failure_proceeds * 100:.0f} % des Kapitals"))
-    b.append(IvRow(label="− Finanzschulden", value=-debt))
+    b.append(IvRow(label="− Finanzschulden", value=debt))  # Vorzeichen steht in der Beschriftung (sonst „− … -34,17“)
     b.append(IvRow(label="+ Barmittel", value=cash))
     b.append(IvRow(label="= Wert des Eigenkapitals", value=out.equity_value,
                    note="ohne Minderheiten und Mitarbeiteroptionen (nicht in den Daten)"))

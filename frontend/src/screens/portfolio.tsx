@@ -324,6 +324,21 @@ export function PORT(_: ScreenProps) {
         if (!ok) return;
       }
     }
+    // Ohne Kurs: Zukauf zum aktuellen Kurs (wie im Feld angekündigt), nicht zum alten Durchschnitt
+    const held = draft.id ? undefined : p.positions.find((x) => x.ticker === position.ticker);
+    if (!draft.id && held && position.cost === null) {
+      const last = await api.quotes([position.ticker]).then((qs) => qs[0]?.last ?? null, () => null);
+      if (last) position.cost = last;
+    }
+    // Mehr verkaufen als vorhanden: wird zur Gegenposition (Leerverkauf) – nur nach Rückfrage
+    if (held && held.quantity + position.quantity !== 0 && Math.sign(held.quantity + position.quantity) !== Math.sign(held.quantity)) {
+      const rest = held.quantity + position.quantity;
+      const ok = window.confirm(
+        `Sie verkaufen ${fmt(Math.abs(position.quantity), 0)} Stück, halten aber nur ${fmt(Math.abs(held.quantity), 0)}. ` +
+          `Danach stünden ${fmt(rest, 0)} Stück im Depot (${rest < 0 ? "Leerverkauf" : "Kauf"}). Wirklich so buchen?`,
+      );
+      if (!ok) return;
+    }
     let positions: Position[];
     let merged = false;
     if (draft.id) positions = p.positions.map((x) => (x.id === draft.id ? { ...position, id: x.id, ticker: x.ticker, currency: x.currency } : x));
@@ -331,7 +346,8 @@ export function PORT(_: ScreenProps) {
     if (await save({ ...p, positions })) {
       setDraft(null);
       setFormError(null);
-      setInfo(merged ? `${displayTicker(position.ticker)}: zur bestehenden Position addiert (Durchschnittskurs).` : null);
+      const sold = merged && held && Math.sign(position.quantity) !== Math.sign(held.quantity);
+      setInfo(merged ? `${displayTicker(position.ticker)}: ${sold ? "Verkauf vom Bestand abgezogen." : "zur bestehenden Position addiert (Durchschnittskurs)."}` : null);
     }
   }
 
@@ -568,6 +584,9 @@ function FactorBox({ version }: { version: number | undefined }) {
     const w = Math.min(1, Math.abs(b)) * 50;
     return <span style={{ left: b >= 0 ? "50%" : `${50 - w}%`, width: `${w}%`, background: b >= 0 ? "var(--up)" : "var(--down)" }} />;
   };
+  // Markt: Beta 0 … 2 von links, neutral grau (Mitte = Beta 1 = schwankt wie der Markt) – kein „negativ“, kein Rot
+  const marketBar = (b: number | null) =>
+    isNum(b) ? <span style={{ left: 0, width: `${Math.max(0, Math.min(2, b)) * 50}%`, background: "var(--muted)" }} title={`Beta ${fmt(b, 2)}: Mitte = 1 (wie der Markt)`} /> : null;
   return (
     <div className="factor-box">
       <div className="toolbar" style={{ padding: 0, border: 0 }}>
@@ -605,7 +624,7 @@ function FactorBox({ version }: { version: number | undefined }) {
               <tr>
                 <th>Faktor</th>
                 <th className="num" title="Markt: Beta. Stile: zusätzliche Neigung gegenüber dem Markt (0,3 = als hielte das Depot zusätzlich 30 % in diesem Stil).">Last</th>
-                <th>−1 · 0 · +1</th>
+                <th title="Stile: −1 … +1 um die Mitte. Markt (grau): Beta 0 … 2, Mitte = 1">−1 · 0 · +1</th>
                 <th className="num" title="t-Wert: ab 2 deutlich, unter 1 kann es Zufall sein">t-Wert</th>
                 <th>Einschätzung</th>
                 <th className="col-opt1">ETF</th>
@@ -616,7 +635,7 @@ function FactorBox({ version }: { version: number | undefined }) {
                 <tr key={l.key}>
                   <td><b>{l.label}</b></td>
                   <td className={`num ${l.key === "market" ? "" : tone(l.beta, 2)}`}>{isNum(l.beta) ? `${l.key !== "market" && l.beta > 0 ? "+" : ""}${fmt(l.beta, 2)}` : "–"}</td>
-                  <td data-csv=""><span className="factor-bar">{bar(l.key === "market" ? (l.beta ?? 0) - 1 : l.beta)}</span></td>
+                  <td data-csv=""><span className="factor-bar">{l.key === "market" ? marketBar(l.beta) : bar(l.beta)}</span></td>
                   <td className="num">{isNum(l.t) ? fmt(l.t, 1) : "–"}</td>
                   <td className="small">
                     {l.key === "market"
