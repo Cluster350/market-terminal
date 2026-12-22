@@ -272,7 +272,7 @@ function Bridge({ f }: { f: Financials }) {
             <text x={x + bw / 2} y={y(Math.max(s.a, s.b)) - 5} className="bv-ratio" textAnchor="middle">
               {s.kind === "total" ? money(s.value) : `${s.value > 0 ? "+" : ""}${money(s.value)}`}
             </text>
-            <text x={x + bw / 2} y={top + H + 16} className="bv-axis" textAnchor="middle">{s.label}</text>
+            <text x={x + bw / 2} y={top + H + 20} className="bv-axis" textAnchor="middle">{s.label}</text>
           </g>
         );
       })}
@@ -331,6 +331,10 @@ export function BalancePicture({ f }: { f: Financials }) {
           <div className="section-title">Kennzahlen · Ampel und Verlauf</div>
           <div className="bv-kpis">{ks.map((k) => <KpiRow key={k.key} k={k} labels={labels} />)}</div>
           <div className="bv-note">Grün = im üblichen Rahmen, Gelb = genauer hinsehen, Rot = auffällig. Die Schwellen sind Faustregeln für Industrie- und Handelsfirmen; Banken, Versicherer und Immobilienfirmen sind anders gebaut.</div>
+          {/* Brücke unter den Ampeln: nutzt den freien Platz rechts neben den Säulen, statt unten abgeschnitten zu werden */}
+          <div className="section-title bv-sub">Eigenkapital-Brücke · was aus dem Gewinn wurde</div>
+          <Bridge f={f} />
+          <div className="bv-note">Sonstiges: Währungseffekte, Bewertungen, Aktienvergütung u. a. – der Rest bis zum neuen Eigenkapital.</div>
         </section>
         <section>
           <div className="section-title">Wer finanziert die Firma? · Passiva in % über die Zeit</div>
@@ -339,11 +343,6 @@ export function BalancePicture({ f }: { f: Financials }) {
         <section>
           <div className="section-title">Schulden gegen Kasse</div>
           <DebtCash f={f} labels={labels} lev={ks.find((k) => k.key === "lev")!} />
-        </section>
-        <section className={wide ? "bv-span" : undefined}>
-          <div className="section-title">Eigenkapital-Brücke · was aus dem Gewinn wurde</div>
-          <Bridge f={f} />
-          <div className="bv-note">Sonstiges: Währungseffekte, Bewertungen, Aktienvergütung u. a. – der Rest bis zum neuen Eigenkapital.</div>
         </section>
       </div>
     </div>
