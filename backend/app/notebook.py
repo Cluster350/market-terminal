@@ -70,7 +70,9 @@ def _port_open(port: int) -> bool:
         return s.connect_ex(("127.0.0.1", port)) == 0
 
 
-def command(port: int, token: str, root: Path, terminal_port: int) -> list[str]:
+def command(port: int, root: Path, terminal_port: int) -> list[str]:
+    """Startbefehl. Das Zugangs-Token steht nicht hier (wäre für andere Benutzer in der Prozessliste sichtbar),
+    sondern in der Umgebungsvariable JUPYTER_TOKEN."""
     """Aufruf von JupyterLab: nur lokal, ohne eigenes Browserfenster, einbettbar im Terminal."""
     hosts = " ".join(f"http://{h}:{terminal_port}" for h in ("127.0.0.1", "localhost"))  # IPv6-Adressen kennt frame-ancestors nicht
     csp = f"frame-ancestors 'self' {hosts}"
@@ -80,7 +82,6 @@ def command(port: int, token: str, root: Path, terminal_port: int) -> list[str]:
         "--ServerApp.ip=127.0.0.1",
         f"--ServerApp.port={port}",
         "--ServerApp.port_retries=0",
-        f"--IdentityProvider.token={token}",
         f"--ServerApp.root_dir={root}",
         "--ServerApp.tornado_settings=" + repr({"headers": {"Content-Security-Policy": csp}}),
         "--LabApp.check_for_updates_class=jupyterlab.NeverCheckForUpdate",
@@ -132,12 +133,13 @@ class NotebookService:
             env["PYTHONPATH"] = os.pathsep.join(p for p in (str(self.template), env.get("PYTHONPATH", "")) if p)
             env["MT_URL"] = f"http://127.0.0.1:{self.terminal_port}"
             env["JUPYTERLAB_SETTINGS_DIR"] = str(self.settings)
+            env["JUPYTER_TOKEN"] = self.token
             for secret in SECRETS:  # das Notebook spricht nur mit dem Terminal, nicht direkt mit EODHD oder der KI
                 env.pop(secret, None)
             flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
             self._prepare()
             try:
-                self.proc = subprocess.Popen(command(self.port, self.token, self.root, self.terminal_port), cwd=str(self.root), env=env,
+                self.proc = subprocess.Popen(command(self.port, self.root, self.terminal_port), cwd=str(self.root), env=env,
                                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=flags)
                 ok = await asyncio.to_thread(self._wait_ready)
             finally:

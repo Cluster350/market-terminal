@@ -538,7 +538,7 @@ _URGENT = re.compile(
 
 
 def is_urgent(title: str, tags: Iterable[str] = ()) -> bool:
-    return bool(_URGENT.search(title + " " + " ".join(tags)))
+    return bool(_URGENT.search((title[:500] + " " + " ".join(list(tags)[:20]))[:1000]))
 
 
 def _source_from_link(link: Optional[str]) -> Optional[str]:
@@ -627,7 +627,8 @@ _NO_PCT = re.compile(r"\bpmi\b|index|confidence|sentiment|climate|balance|payrol
 
 def econ_unit(label: str, raw: Optional[str] = None) -> Optional[str]:
     if raw:
-        return raw.strip() or None
+        return raw.strip()[:12] or None
+    label = label[:200]  # Bezeichnungen sind kurz; ein überlanger Text aus dem Datenfeed bremst sonst die Regeln
     if _PCT_EVENT.search(label) and not (_NO_PCT.search(label) and not re.search(r"\b(mom|yoy|qoq)\b|rate\b", label, re.IGNORECASE)):
         return "%"
     return None

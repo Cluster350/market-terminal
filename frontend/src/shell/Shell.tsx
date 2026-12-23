@@ -509,7 +509,7 @@ function useBuildVersion(): string | null {
   useEffect(() => {
     let alive = true;
     fetch(`${import.meta.env.BASE_URL}BUILD-VERSION`, { cache: "no-store" })
-      .then((r) => (r.ok ? r.text() : ""))
+      .then((r) => (r.ok && !(r.headers.get("content-type") ?? "").includes("html") ? r.text() : ""))
       .then((t) => alive && setV(t.trim().slice(0, 80) || null))
       .catch(() => undefined);
     return () => {

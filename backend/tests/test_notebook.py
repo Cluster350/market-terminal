@@ -21,8 +21,9 @@ HAS_JUPYTER = importlib.util.find_spec("jupyterlab") is not None
 
 
 def test_command_is_local_with_token_and_embeddable():
-    cmd = nbmod.command(8890, "geheim", Path("/x"), 8000)
-    assert "--ServerApp.ip=127.0.0.1" in cmd and "--IdentityProvider.token=geheim" in cmd and "--no-browser" in cmd
+    cmd = nbmod.command(8890, Path("/x"), 8000)
+    assert "--ServerApp.ip=127.0.0.1" in cmd and "--no-browser" in cmd
+    assert not any("token" in c.lower() for c in cmd)  # Token nur über JUPYTER_TOKEN, nicht in der Prozessliste
     csp = next(c for c in cmd if c.startswith("--ServerApp.tornado_settings="))
     assert "frame-ancestors 'self' http://127.0.0.1:8000 http://localhost:8000" in csp and "[::1]" not in csp
     assert "--ServerApp.port_retries=0" in cmd

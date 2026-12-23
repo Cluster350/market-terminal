@@ -177,3 +177,30 @@ def test_other_local_port_is_foreign():
     assert access_problem("POST", "/api/notebook/start", {**host, "origin": "http://127.0.0.1:8000"}) is None
     assert access_problem("POST", "/api/x", {"host": "[::1]:8000", "origin": "http://[::1]:8000"}) is None
     assert access_problem("POST", "/api/x", {"host": "localhost", "origin": "http://localhost"}) is None
+
+
+def test_keine_netzwerkpfade_und_kein_fremdes_einbetten(tmp_path):
+    """Sicherheitsprüfung Kongruenz-Runde: Windows-Netzwerkpfade über die Dateiauslieferung, Clickjacking, Größe."""
+    import dataclasses as _dc
+
+    from fastapi.testclient import TestClient
+
+    from app.config import settings as _settings
+    from app.main import _hostname, access_problem, create_app
+    from app.providers.demo import DemoProvider
+
+    local = {"host": "127.0.0.1:8000"}
+    for bad in ("/\\\\evil\\s\\x", "//evil/s/x", "/assets/..\\..\\.env", "/C:/Windows/win.ini", "/a/../b", "/x\x00"):
+        assert access_problem("GET", bad, local) == (404, "not_found", "Unbekannte Adresse."), bad
+    assert access_problem("GET", "/", local) is None and access_problem("GET", "/assets/index-1.js", local) is None
+    assert access_problem("POST", "/api/portfolio", {**local, "content-length": str(6 * 1024 * 1024)})[0] == 413
+    assert _hostname("[::1]evil:8000") is None and _hostname("[::1]:8000") == "::1"
+
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    (dist / "index.html").write_text("<!doctype html>", encoding="utf-8")
+    cfg = _dc.replace(_settings, static_dir=str(dist), portfolio_dir=str(tmp_path))
+    with TestClient(create_app(DemoProvider(), cfg)) as c:
+        r = c.get("/")
+        assert r.headers["x-frame-options"] == "SAMEORIGIN" and "frame-ancestors 'self'" in r.headers["content-security-policy"]
+        assert c.get("/api/status").headers["x-frame-options"] == "SAMEORIGIN"

@@ -22,12 +22,12 @@ fi
 # Oberfläche bauen, wenn sie fehlt oder von einer älteren Version stammt
 if [ ! -f frontend/dist/index.html ] || ! cmp -s frontend/public/BUILD-VERSION frontend/dist/BUILD-VERSION || [ "${REBUILD:-0}" = "1" ]; then
   echo "› Frontend bauen"
-  (cd frontend && npm install --no-audit --no-fund && npm run build)
+  (cd frontend && npm ci --no-audit --no-fund && npm run build)  # genau die geprüften Versionen aus package-lock.json
 fi
 
 # Wie unter Windows: beim ersten Start .env aus der Vorlage anlegen (ohne Schlüssel = Demo-Modus)
 if [ ! -f .env ] && [ -f .env.example ]; then
-  cp .env.example .env
+  install -m 600 .env.example .env  # nur für den eigenen Benutzer lesbar (Schlüssel)
   echo "› .env aus .env.example angelegt – Demo-Modus, bis EODHD_API_KEY eingetragen ist."
 fi
 

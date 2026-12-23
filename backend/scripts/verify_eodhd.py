@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import asyncio
 import datetime as dt
+import re
 import sys
 
 from app.config import Settings
@@ -21,6 +22,8 @@ from app.providers.base import WORLD, ScreenFilter
 from app.providers.eodhd import EODHDProvider
 from app.realtime.eodhd_ws import WS_BASE, parse
 from app.services.forwards import CCY_COUNTRY, MONEY_TENORS
+
+_HIDE = re.compile(r"(api_token=)[^&\s\"'<>]+", re.IGNORECASE)  # Schlüssel nie in der Ausgabe
 
 OK = "\033[32mOK\033[0m"
 FAIL = "\033[31mFEHLER\033[0m"
@@ -34,7 +37,7 @@ async def check(name: str, coro, describe) -> None:
         print(f"[{FAIL}] {name}: {exc.code} – {exc.message}")
         return
     except Exception as exc:  # noqa: BLE001 – Prüfskript soll alles melden
-        print(f"[{FAIL}] {name}: {type(exc).__name__}: {exc}")
+        print(f"[{FAIL}] {name}: {type(exc).__name__}: {_HIDE.sub(r'\1***', str(exc))}")
         return
     try:
         text, warn = describe(result)

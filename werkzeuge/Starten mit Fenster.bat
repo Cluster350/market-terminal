@@ -89,7 +89,7 @@ rem --- Oberflaeche bauen ---
 if defined NEEDBUILD (
   echo  ^> Oberflaeche bauen ^(dauert ein paar Minuten^) ...
   pushd frontend
-  call npm install --no-audit --no-fund || (popd & goto :fehler)
+  call npm ci --no-audit --no-fund || (popd & goto :fehler)
   call npm run build || (popd & goto :fehler)
   popd
 )

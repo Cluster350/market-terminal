@@ -6,7 +6,7 @@ import logging
 import math
 import re
 from contextlib import asynccontextmanager
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, Optional
 
 import httpx
@@ -143,6 +143,9 @@ class _GZipExceptStream(GZipMiddleware):
 LOCAL_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
 _WRITE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 _FOREIGN = (403, "cross_site", "Anfrage einer fremden Webseite abgelehnt.")
+MAX_BODY = 5 * 1024 * 1024  # größte Anfrage (Depot-Import, KI-Frage): reichlich, aber kein Speicherfresser
+# Keine fremde Seite darf das Terminal unsichtbar einbetten und Klicks unterschieben (Clickjacking)
+_FRAME_HEADERS = [(b"x-frame-options", b"SAMEORIGIN"), (b"content-security-policy", b"frame-ancestors 'self'")]
 
 
 def _hostname(value: Optional[str]) -> Optional[str]:
@@ -152,7 +155,10 @@ def _hostname(value: Optional[str]) -> Optional[str]:
         return None
     if v.startswith("["):
         end = v.find("]")
-        return v[1:end] if end > 0 else None
+        rest = v[end + 1 :] if end > 0 else ""
+        if end <= 0 or (rest and not (rest.startswith(":") and rest[1:].isdigit())):
+            return None  # „[::1]evil:8000“ ist kein gültiger Host
+        return v[1:end]
     v = v.rsplit(":", 1)[0] if ":" in v else v
     return v[:-1] if v.endswith(".") else v  # „localhost.“ (voll ausgeschriebener Name) ist derselbe Rechner
 
@@ -191,7 +197,15 @@ def access_problem(method: str, path: str, headers: dict[str, str], hosts: froze
     if _hostname(headers.get("host")) not in hosts:
         return 400, "host", "Unbekannter Host. Das Terminal ist nur über http://127.0.0.1 oder http://localhost erreichbar."
     if not path.startswith("/api/"):
+        # Dateipfade nur als schlichte Namen unterhalb von frontend/dist: „\\rechner\freigabe“ oder „//rechner“ ließen
+        # Windows sonst eine Netzwerkfreigabe öffnen (und dabei die Anmeldung preisgeben), „..“ und „:“ (Laufwerke,
+        # Datenströme) gehören nie zu einer Seite der Oberfläche
+        if any(c in path for c in ("\\", ":", "\x00")) or "//" in path or ".." in path.split("/"):
+            return 404, "not_found", "Unbekannte Adresse."
         return None
+    length = headers.get("content-length", "").strip()
+    if length.isdigit() and int(length) > MAX_BODY:
+        return 413, "too_large", "Anfrage zu groß."
     # „same-site“ = andere lokale Seite (anderer Port, z. B. ein Entwicklungsserver) – ebenfalls fremd
     if headers.get("sec-fetch-site", "").strip().lower() in ("cross-site", "same-site"):
         return _FOREIGN
@@ -224,6 +238,14 @@ class _LocalOnly:
                 log.info("Anfrage abgelehnt (%s): %s %s", code, scope.get("method"), str(scope.get("path", ""))[:120])
                 await JSONResponse(status_code=status, content={"error": {"code": code, "message": message}})(scope, receive, send)
                 return
+
+            async def send_framed(msg):  # type: ignore[no-untyped-def]
+                if msg.get("type") == "http.response.start":
+                    msg = {**msg, "headers": list(msg.get("headers") or []) + _FRAME_HEADERS}
+                await send(msg)
+
+            await self.app(scope, receive, send_framed)
+            return
         await self.app(scope, receive, send)
 
 
@@ -423,8 +445,11 @@ def create_app(
         async def spa(path: str):
             if path.startswith("api/"):
                 return JSONResponse(status_code=404, content={"error": {"code": "not_found", "message": "Unbekannter Endpunkt."}})
-            candidate = (static / path).resolve()
-            if path and candidate.is_file() and static.resolve() in candidate.parents:
+            # erst als Text prüfen, dann die Platte fragen (siehe access_problem: keine Netzwerkpfade unter Windows)
+            parts = PurePosixPath(path).parts
+            safe = bool(path) and not PurePosixPath(path).is_absolute() and all(p not in ("..", "") and "\\" not in p and ":" not in p for p in parts)
+            candidate = (static / path).resolve() if safe else static
+            if safe and candidate.is_file() and static.resolve() in candidate.parents:
                 return FileResponse(candidate)
             return FileResponse(static / "index.html")
 
