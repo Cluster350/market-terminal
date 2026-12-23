@@ -10,7 +10,6 @@ from pathlib import Path
 from typing import Any, Optional
 
 import httpx
-
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.gzip import GZipMiddleware
@@ -23,39 +22,40 @@ from .alerts.service import AlertService
 from .api.ai_routes import router as ai_router
 from .api.alert_routes import router as alert_router
 from .api.crypto_routes import router as crypto_router
+from .api.deck_routes import router as deck_router
 from .api.factor_routes import router as factor_router
 from .api.forecast_routes import router as forecast_router
-from .api.notebook_routes import router as notebook_router
 from .api.forward_routes import router as forward_router
 from .api.intrinsic_routes import router as intrinsic_router
-from .intrinsic.service import IntrinsicService
+from .api.notebook_routes import router as notebook_router
 from .api.option_routes import router as option_router
-from .api.portfolio_routes import current_portfolio, router as portfolio_router
-from .api.routes import router
-from .api.stream_routes import router as stream_router
+from .api.portfolio_routes import current_portfolio
+from .api.portfolio_routes import router as portfolio_router
 from .api.rotation_routes import router as rotation_router
-from .api.valuation_routes import router as valuation_router
-from .api.sentiment_routes import router as sentiment_router
+from .api.routes import router
 from .api.seasonality_routes import router as seasonality_router
-from .api.deck_routes import router as deck_router
+from .api.sentiment_routes import router as sentiment_router
+from .api.stream_routes import router as stream_router
+from .api.valuation_routes import router as valuation_router
 from .cache import TTLCache
 from .config import Settings, settings
 from .crypto.service import CryptoService
-from .factors.service import FactorService
+from .deck import DeckService, RemoteHub
 from .errors import TerminalError
+from .factors.service import FactorService
 from .forecast.service import ForecastService
+from .intrinsic.service import IntrinsicService
 from .notebook import NotebookService
 from .portfolio.store import PortfolioStore
 from .providers.base import Provider
 from .realtime.demo import DemoSource
 from .realtime.eodhd_ws import EodhdSource
 from .realtime.hub import RealtimeHub
-from .services.terminal import Terminal, request_flags
 from .rotation.service import RotationService
-from .valuation.service import ValuationService
-from .sentiment.service import SentimentService
 from .seasonality.service import SeasonalityService
-from .deck import DeckService, RemoteHub
+from .sentiment.service import SentimentService
+from .services.terminal import Terminal, request_flags
+from .valuation.service import ValuationService
 
 log = logging.getLogger("terminal")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")

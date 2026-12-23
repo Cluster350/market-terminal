@@ -7,7 +7,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
-
 DOTENV_DUPLICATES: list[str] = []  # Einstellungen, die in der .env mehrfach stehen (die letzte Zeile gilt)
 
 

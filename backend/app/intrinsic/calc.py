@@ -276,7 +276,6 @@ def dcf(base: Base, levers: Levers) -> DcfResult:
         roic = nopat / ic if ic > 0 else None
         ic += reinvest
         rows.append(YearRow(t, g, rev, m, ebit, tax_rate, nopat, reinvest, fcff, wacc, discount, pv, ic, roic))
-    rev_prev = revs[YEARS]
     # Endwert (Jahr 11): Zielmarge, Grenzsteuersatz, Reinvestition = Wachstum / Kapitalrendite
     rev11 = revs[YEARS + 1]
     ebit11 = rev11 * lev.target_margin

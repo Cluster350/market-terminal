@@ -660,7 +660,7 @@ function FactorBox({ version }: { version: number | undefined }) {
               {rows.map((l) => (
                 <tr key={l.key}>
                   <td><b>{l.label}</b></td>
-                  <td className="num">{isNum(l.beta) ? `${l.key !== "market" && l.beta > 0 ? "+" : ""}${fmt(l.beta, 2)}` : "–"}</td>
+                  <td className="num">{isNum(l.beta) ? (l.key === "market" ? fmt(l.beta, 2) : fmtSigned(l.beta, 2)) : "–"}</td>
                   <td data-csv=""><span className="factor-bar">{l.key === "market" ? marketBar(l.beta) : bar(l.beta)}</span></td>
                   <td className="num">{isNum(l.t) ? fmt(l.t, 1) : "–"}</td>
                   <td className="small">

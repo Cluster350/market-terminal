@@ -134,7 +134,7 @@ class EodhdSource:
                             version = self.version
                         try:
                             raw = await asyncio.wait_for(ws.recv(), timeout=1.0)
-                        except asyncio.TimeoutError:
+                        except TimeoutError:
                             continue
                         try:
                             msg = json.loads(raw)

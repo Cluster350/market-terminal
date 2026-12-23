@@ -6,7 +6,7 @@ import { PAL } from "../theme/palette";
 import type { EOption } from "../components/EChart";
 import { Empty, ErrorState, Loading, Seg } from "../components/ui";
 import { explain } from "../lib/glossary";
-import { fmt, fmtBig, fmtDate, fmtPct, fmtPrice, isEquity } from "../lib/format";
+import { fmt, fmtBig, fmtDate, fmtPct, fmtPrice, isEquity, fmtSigned } from "../lib/format";
 import { contractLabel, strikeWindow, useOptionChain, useOptionsOverview, type ActiveContract, type ExpirySummary, type OptionQuote, type OptionsOverview } from "../lib/options";
 import { isOneOf, usePersistentState } from "../lib/persist";
 import { useStatus } from "../lib/queries";
@@ -126,7 +126,7 @@ function Kpis({ o }: { o: OptionsOverview }) {
       {f && (
         <div className="kpi" title={explain("Skew")}>
           <div className="kpi-l">Skew 25Δ</div>
-          <div className="kpi-v">{f.skew25 === null ? "–" : `${f.skew25 > 0 ? "+" : ""}${fmt(f.skew25, 1)} Pp`}</div>
+          <div className="kpi-v">{f.skew25 === null ? "–" : `${fmtSigned(f.skew25, 1)} Pp`}</div>
           <div className="kpi-s">Put {ivPct(f.ivPut25)} · Call {ivPct(f.ivCall25)}</div>
         </div>
       )}
@@ -154,7 +154,7 @@ function KpiLine({ o }: { o: OptionsOverview }) {
     `HV 30T ${ivPct(o.hv30)}`,
     f?.movePct !== null && f?.movePct !== undefined ? `Erw. Bewegung ±${fmt(f.movePct, 1)} %` : null,
     `Put/Call ${ratio(o.pcVolume)}`,
-    f?.skew25 !== null && f?.skew25 !== undefined ? `Skew 25Δ ${f.skew25 > 0 ? "+" : ""}${fmt(f.skew25, 1)} Pp` : null,
+    f?.skew25 !== null && f?.skew25 !== undefined ? `Skew 25Δ ${fmtSigned(f.skew25, 1)} Pp` : null,
     f?.maxPain ? `Max Pain ${fmtPrice(f.maxPain)}` : null,
   ];
   return <div className="opt-kpiline small">{parts.filter(Boolean).join(" · ")}</div>;

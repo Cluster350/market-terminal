@@ -229,7 +229,7 @@ class DeckService:
                 # erster Abruf: liegt das Ergebnis schon im Zwischenspeicher (STIM war offen), kurz darauf warten statt „rechnet …“
                 try:
                     await asyncio.wait_for(asyncio.shield(task), 1.5)
-                except (asyncio.TimeoutError, Exception):  # noqa: BLE001 – Fehler zeigt die Taste als „rechnet“, nichts bricht
+                except (TimeoutError, Exception):  # noqa: BLE001 – Fehler zeigt die Taste als „rechnet“, nichts bricht
                     pass
                 res = self._stim_from(task)
                 if res.state == "ready":

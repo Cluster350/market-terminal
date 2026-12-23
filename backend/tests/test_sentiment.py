@@ -13,7 +13,7 @@ from app.main import create_app
 from app.models import OptionContract
 from app.providers.demo import DemoProvider
 from app.sentiment import calc as C
-from app.sentiment.service import COMPS, SentimentService, lage, SentComponent
+from app.sentiment.service import COMPS, SentComponent, SentimentService, lage
 
 NOW = dt.datetime(2026, 11, 20, 15, 0, tzinfo=dt.timezone.utc)
 

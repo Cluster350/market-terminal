@@ -10,12 +10,11 @@ from fastapi import APIRouter, Body, Query, Request
 from ..errors import BadRequest
 from ..models import (
     Company,
-    EarningsEvent,
-    PeerResult,
     CountryTable,
     Curve,
     Dividends,
     Earnings,
+    EarningsEvent,
     EconEvent,
     Financials,
     History,
@@ -23,6 +22,7 @@ from ..models import (
     MarketRow,
     Movers,
     NewsPage,
+    PeerResult,
     Quote,
     ScreenField,
     ScreenResult,

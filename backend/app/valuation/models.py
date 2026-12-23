@@ -72,7 +72,7 @@ class ValBands(Model):
     test: dict[str, dict[str, Optional[float]]] = {}
     loss: bool = False  # Gewinn der letzten zwölf Monate ≤ 0: kein aktuelles KGV
     note: str = ""
-    sector: Optional["ValSectorRel"] = None  # Bewertung relativ zum Sektor (nur Einzelaktien)
+    sector: Optional[ValSectorRel] = None  # Bewertung relativ zum Sektor (nur Einzelaktien)
 
 
 class ValSectorRel(Model):

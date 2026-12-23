@@ -18,9 +18,9 @@ import sys
 from app.config import Settings
 from app.errors import TerminalError
 from app.providers.base import WORLD, ScreenFilter
-from app.services.forwards import CCY_COUNTRY, MONEY_TENORS
 from app.providers.eodhd import EODHDProvider
 from app.realtime.eodhd_ws import WS_BASE, parse
+from app.services.forwards import CCY_COUNTRY, MONEY_TENORS
 
 OK = "\033[32mOK\033[0m"
 FAIL = "\033[31mFEHLER\033[0m"
@@ -58,7 +58,7 @@ async def ws_probe(key: str, endpoint: str, symbol: str, wait: float = 8.0):
         while loop.time() < end:
             try:
                 raw = await asyncio.wait_for(ws.recv(), timeout=max(0.1, end - loop.time()))
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 break
             msg = json.loads(raw)
             if isinstance(msg, dict) and "status_code" in msg:

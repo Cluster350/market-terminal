@@ -206,11 +206,6 @@ async def resolve(t: Terminal, keys: Sequence[str], target_t: Sequence[str], fre
     return out, notes
 
 
-def common_start(features: Sequence[Feature]) -> int:
-    """Erster Zeitpunkt, ab dem alle Einflussgrößen einen Wert haben."""
-    return max((f.first or 0) for f in features) if features else 0
-
-
 async def options(t: Terminal, kind: str, country: str, exclude: Optional[str] = None) -> list[FcFeatureOption]:
     return [o for o in await _options(t, kind, country) if o.key != exclude]
 

@@ -48,10 +48,6 @@ def text(value: Any) -> Optional[str]:
     return s
 
 
-def round_or_none(value: Optional[float], digits: int = 4) -> Optional[float]:
-    return None if value is None else round(value, digits)
-
-
 def round_price(value: Optional[float], digits: int = 6) -> Optional[float]:
     """Kurs runden: ``digits`` Nachkommastellen, Kleinstkurse unter 0,01 (z. B. Shiba Inu 0,00001234) auf sechs
     gültige Stellen – feste Nachkommastellen machten aus ihnen 0,000012 oder gar 0."""

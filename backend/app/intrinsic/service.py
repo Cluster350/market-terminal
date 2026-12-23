@@ -18,9 +18,8 @@ from ..models import Company, Financials, Quote
 from ..services.terminal import Terminal
 from . import calc
 from .calc import Base, Levers
-from .models import (IntrinsicResult, IvBin, IvDistribution, IvLever, IvLifecycle, IvQuality, IvReverse, IvRow,
-                     IvYear)
-from .params import (CURVE_BY_CURRENCY, DEFAULT_TAX, FALLBACK_RF, Params, country_code, is_financial, load_params)
+from .models import IntrinsicResult, IvBin, IvDistribution, IvLever, IvLifecycle, IvQuality, IvReverse, IvRow, IvYear
+from .params import CURVE_BY_CURRENCY, DEFAULT_TAX, FALLBACK_RF, Params, country_code, is_financial, load_params
 
 log = logging.getLogger("terminal.intrinsic")
 

@@ -2,7 +2,7 @@
 // „Damodaran“, die die Bewertung einordnet. Rechnen tut nur der Rechenkern; die KI erklärt und schlägt vor.
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { IS_STATIC, qs, request } from "./api";
+import { IS_STATIC, request } from "./api";
 import { isNum } from "./format";
 import type { AiEngine } from "./ai";
 
@@ -108,9 +108,6 @@ export const useIntrinsic = (ticker: string | null, levers: Levers) => {
     placeholderData: keepPreviousData,
   });
 };
-
-export const refreshParams = () =>
-  request<{ ok: boolean; message: string; erp: number; erp_source: string; loaded_at: string | null }>(`/intrinsic/params/refresh${qs({})}`, { method: "POST" }, { timeoutMs: 120_000 });
 
 // --- KI-Persona ----------------------------------------------------------------------------------------------
 

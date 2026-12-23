@@ -1003,7 +1003,6 @@ table.opt-chain tr.opt-atm td { border-top: 1px solid var(--label); border-botto
 .bv-grid2 { display: grid; grid-template-columns: 1fr; gap: 10px 22px; }
 .bv-grid2.wide { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .bv-grid2 > section { min-width: 0; }
-.bv-span { grid-column: 1 / -1; }
 .bv-bridge { max-width: 600px; }
 .bv-title { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .bv-chips { display: inline-flex; gap: 2px; text-transform: none; letter-spacing: 0; }

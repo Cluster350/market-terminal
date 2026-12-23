@@ -6,7 +6,7 @@ import asyncio
 import datetime as dt
 import json
 from dataclasses import dataclass, field
-from typing import Optional, Any
+from typing import Any, Optional
 
 from ..errors import TerminalError
 from ..models import EconEvent, MarketRow, NewsItem, Quote

@@ -21,8 +21,7 @@ from ..errors import BadRequest, TerminalError
 from .backtest import Score, apply_scales, evaluate
 from .base import Engine
 from .chronos_engine import DEFAULT_MODEL, ChronosEngine, installed
-from .models import (FcBand, FcEngineScore, FcEngineStatus, FcFeature, FcFeatureEffect, FcQuality, FcSeries,
-                     ForecastResult, ForecastStatus)
+from .models import FcBand, FcEngineScore, FcEngineStatus, FcFeature, FcFeatureEffect, FcQuality, FcSeries, ForecastResult, ForecastStatus
 from .simple import SimpleEngine
 
 log = logging.getLogger("terminal.forecast")

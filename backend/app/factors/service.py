@@ -15,6 +15,8 @@ import time
 from pathlib import Path
 from typing import Any, Optional
 
+from ..crypto.calc import pairs as price_pairs
+from ..crypto.calc import with_quote
 from ..errors import BadRequest, NotFound, TerminalError
 from ..models import Model, Quote
 from ..portfolio.analytics import analyze, fx_book
@@ -22,7 +24,6 @@ from ..portfolio.models import Portfolio
 from ..rotation.calc import to_weekly
 from ..services import metrics
 from ..services.tickers import split
-from ..crypto.calc import pairs as price_pairs, with_quote
 from . import calc
 from .universe import FACTOR_HELP, REGIONS, FactorDef, Region
 

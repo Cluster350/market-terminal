@@ -10,8 +10,16 @@ from fastapi.testclient import TestClient
 from app.main import create_app
 from app.providers.demo import DemoProvider
 from app.valuation.calc import (
-    aggregate, calendarize, chain_index, company_val, fy_from_quarters, months_in_year, split_fix, split_ratio,
-    undo_dividend_adjustment, unit_factor,
+    aggregate,
+    calendarize,
+    chain_index,
+    company_val,
+    fy_from_quarters,
+    months_in_year,
+    split_fix,
+    split_ratio,
+    undo_dividend_adjustment,
+    unit_factor,
 )
 from app.valuation.inputs import Estimate, ValInputs, from_fundamentals
 
@@ -161,7 +169,6 @@ def test_valuation_endpoints_demo(tmp_path, monkeypatch):
         first = c.get("/api/valuation/overview").json()
         assert first["state"] in ("building", "ready")
         c.app.state.valuation  # noqa: B018
-        import asyncio
         import time
 
         for _ in range(100):
@@ -233,7 +240,7 @@ def test_listing_exclusions_adrs_and_dual_listings():
 
 
 def test_pe_bands_lines_future_and_fair_value():
-    from app.valuation.bands import band_test, pe_bands, percentiles
+    from app.valuation.bands import pe_bands, percentiles
 
     t = [f"2020-{i:03d}" for i in range(40)]
     pe = [10.0 + (i % 10) for i in range(40)]  # 10 … 19, Median 14,5

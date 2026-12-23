@@ -72,11 +72,3 @@ REGIONS: dict[str, Region] = {
         ),
     ),
 }
-
-
-def all_defs() -> list[FactorDef]:
-    out: list[FactorDef] = []
-    for r in REGIONS.values():
-        out.append(r.bench)
-        out.extend(r.factors)
-    return out

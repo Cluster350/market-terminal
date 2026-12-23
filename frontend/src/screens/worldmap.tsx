@@ -6,7 +6,7 @@ import { CURVE_COUNTRIES, ISO3, sendIntent, useIntent } from "../lib/intents";
 import EChart, { registerMap, TOOLTIP } from "../components/EChart";
 import { Empty, ErrorState, Loading, Seg } from "../components/ui";
 import { explain } from "../lib/glossary";
-import { escapeHtml, fmt, fmtDate, fmtPrice } from "../lib/format";
+import { escapeHtml, fmt, fmtDate, fmtPrice, fmtSigned } from "../lib/format";
 import { isOneOf, usePersistentState } from "../lib/persist";
 import { useCsvExport } from "../lib/exporter";
 import {
@@ -46,7 +46,7 @@ export function toneOf(m: Metric, v: number): string {
 
 function detail(c: WorldCountry, m: Metric): string {
   if (m.group === "equity" && c.index) return `${c.index.name} ${fmtPrice(c.index.last)}`;
-  if (m.group === "rates" && c.bond) return `10 J. ${fmt(c.bond.value, 2)} % · 1 M ${c.bond.chg1mBp === null ? "–" : `${c.bond.chg1mBp > 0 ? "+" : ""}${fmt(c.bond.chg1mBp, 0)} bp`}`;
+  if (m.group === "rates" && c.bond) return `10 J. ${fmt(c.bond.value, 2)} % · 1 M ${c.bond.chg1mBp === null ? "–" : `${fmtSigned(c.bond.chg1mBp, 0)} bp`}`;
   if (m.group === "macro" && m.macroKey) {
     const year = c.macro[m.macroKey]?.year;
     return year ? `Stand ${year}` : "";

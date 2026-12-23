@@ -54,7 +54,7 @@ async def stream(request: Request, tickers: str = Query("", max_length=2000), on
             while True:
                 try:
                     await asyncio.wait_for(lst.event.wait(), timeout=15)
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     now = hub.status(tks)
                     if now != status:
                         status = now

@@ -10,12 +10,13 @@ import time
 from dataclasses import dataclass
 from typing import Any, Optional
 
+from ..crypto.universe import COINS
 from ..errors import BadRequest, NotFound, TerminalError
+from ..factors.universe import FACTOR_HELP
+from ..factors.universe import REGIONS as FACTOR_REGIONS
 from ..models import Model
 from ..providers.base import WORLD
 from ..services.tickers import display
-from ..crypto.universe import COINS
-from ..factors.universe import FACTOR_HELP, REGIONS as FACTOR_REGIONS
 from ..valuation.service import SECTOR_DE, SECTORS, ValuationService
 from .calc import HISTORY_WEEKS, MOM_WEEKS, SMOOTH, TREND_WEEKS, Series, backtest, heading, quadrant, rrg_lines, to_daily, to_weekly
 

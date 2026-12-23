@@ -14,14 +14,12 @@ from ..config import Settings
 from ..eodhd import mapping
 from ..eodhd.client import EODHDClient
 from ..errors import NotFound, PlanNotIncluded, TerminalError
-log = logging.getLogger("terminal")
-
 from ..models import (
     Company,
-    EarningsEvent,
     CountryValue,
     Dividends,
     Earnings,
+    EarningsEvent,
     EconEvent,
     Financials,
     History,
@@ -41,6 +39,8 @@ from .base import (
     ScreenFilter,
     curve_catalog,
 )
+
+log = logging.getLogger("terminal")
 
 # Rohstoffcodes ("CL1 Comdty" -> WTI.COMM) gibt es bei EODHD nicht als Kurs; im EODHD-Modus
 # stehen dafür dieselben ETFs wie in CMDT

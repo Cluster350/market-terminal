@@ -59,7 +59,7 @@ export function fmtPrice(x: number | null | undefined, ticker?: string | null): 
 }
 
 export function fmtSigned(x: number | null | undefined, digits = 2): string {
-  return isNum(x) ? nf(digits, digits, true).format(x) : DASH;
+  return isNum(x) ? nf(digits, digits, true).format(z(x, digits)) : DASH;
 }
 
 /** Prozentwert, der bereits in Prozent vorliegt (1.5 = 1,5 %). */

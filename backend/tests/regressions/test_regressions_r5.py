@@ -10,11 +10,11 @@ from app.cache import TTLCache
 from app.crypto import service as crypto_service
 from app.crypto.service import CryptoService
 from app.eodhd import mapping
-from app.errors import NotFound, TerminalError, UpstreamError
+from app.errors import NotFound, UpstreamError
 from app.factors import service as factor_service
 from app.factors.service import FactorService
 from app.factors.universe import REGIONS
-from app.models import History, Intraday
+from app.models import Intraday
 from app.portfolio.models import Portfolio, Position
 from app.providers.demo import DemoProvider
 from app.realtime.demo import DemoSource

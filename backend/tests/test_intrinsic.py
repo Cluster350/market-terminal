@@ -3,8 +3,6 @@
 import asyncio
 import datetime as dt
 import json
-import math
-from dataclasses import replace
 
 import httpx
 import pytest
@@ -12,7 +10,7 @@ from fastapi.testclient import TestClient
 
 from app.intrinsic import calc, damodaran_data
 from app.intrinsic.calc import Base, Levers
-from app.intrinsic.params import Params, apply_loaded, country_code, is_financial, load_params
+from app.intrinsic.params import Params, country_code, is_financial, load_params
 from app.main import create_app
 from app.providers.demo import DemoProvider
 

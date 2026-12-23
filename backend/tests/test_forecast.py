@@ -15,7 +15,7 @@ from app.errors import BadRequest
 from app.forecast.backtest import Pair, apply_scales, band_scales, cross_coverage, evaluate
 from app.forecast.base import LEVELS, quantile
 from app.forecast.service import ForecastOff, ForecastService, judge, normalize_mode
-from app.forecast.simple import SimpleEngine, predict_one
+from app.forecast.simple import predict_one
 from app.forecast.sources import realized_vol_blocks
 from app.main import create_app
 from app.providers.demo import DemoProvider

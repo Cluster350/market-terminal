@@ -1014,32 +1014,15 @@ CSS-Variablen in `frontend/src/theme/terminal.css`; ein Test prüft, dass beide 
 
 ```
 frontend/  React 18 + TypeScript + Vite · lightweight-charts · ECharts
-   │  REST /api/*
-backend/   FastAPI · Provider-Schicht (EODHD oder Demo) · TTL-Cache mit Single-Flight
-   │       und Stale-Fallback · Call-Budget-Zähler · Kennzahlen (Performance, RSI, Volatilität)
-   │  HTTPS (Key nur im Backend)          │  /api/ai/* → OpenAI-kompatibel (lokal)
-EODHD API                                  LM Studio (http://localhost:1234/v1)
+   │  REST /api/* · Server-Sent Events (Echtzeitkurse, Stream Deck)
+backend/   FastAPI · Provider-Schicht (EODHD oder Demo) · TTL-Cache mit Single-Flight und Stale-Fallback
+   │       Fachpakete: Depot, Alarme, Bewertung, DCF, Prognose, Stimmung, Rotation, Saisonalität, Krypto, Faktoren, KI
+   │  HTTPS (Key nur im Backend)          │  /api/ai/* → LM Studio (lokal) oder Claude
+EODHD API                                  streamdeck/ (Plugin) · notebook/ (Jupyter, nur lesend)
 ```
 
-- `backend/app/eodhd/client.py` – Retry mit Backoff (429/5xx/Timeout), Fehlerübersetzung
-  (401 Key, 402/403 Plan, 404 Ticker), Tagesbudget.
-- `backend/app/eodhd/mapping.py` – tolerante Übersetzung der EODHD-Antworten (Strings als
-  Zahlen, fehlende Felder, Split-bereinigte OHLC).
-- `backend/app/providers/demo.py` – synthetische Daten im EODHD-Rohformat, laufen durch
-  dasselbe Mapping wie echte Daten.
-- `backend/app/services/terminal.py` – Caching, Makro-Aggregation, Screener (serverseitige
-  EODHD-Filter + lokale Filter für KGV und technische Kennzahlen).
-- `backend/app/ai/` – KI-Helfer: `client.py` (LM-Studio-Client, fängt `<think>`-Abschnitte, JSON
-  in Codeblöcken und Server ohne JSON-Schema ab), `news.py` (Einordnung mit Hintergrund-
-  Warteschlange), `brief.py`, `agent.py` (Werkzeugschleife mit Schrittgrenze und Zahlenprüfung),
-  `tools.py` (nur lesende Werkzeuge über die Terminal-Dienste), `demo.py` (regelbasierte Demo-KI),
-  `service.py` (Wahl LM Studio / Demo / aus). Plan und Hintergründe: `docs/PLAN-KI-AGENT.md`.
-- `backend/app/portfolio/` – Depot: `store.py` (JSON-Datei mit Versionsprüfung gegen Überschreiben
-  aus einem zweiten Fenster), `analytics.py` (Wert, Ergebnis, Währungsumrechnung über die
-  Devisenkurse, Risiko per historischer Simulation, Muster-Depot). Endpunkte `/api/portfolio`
-  und `/api/portfolio/analytics`.
-- `backend/app/alerts/service.py` – Kursalarme: Datei, Prüfschleife im Hintergrund, einmaliges
-  Auslösen mit Protokoll; Endpunkte `/api/alerts`.
+Ordner, Regeln (Zahlen, Farben, Begriffe, Fehler), Checkliste für neue Funktionen und die Prüfschritte vor dem
+Hochladen: **[docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md)**.
 
 ## Datenqualität im Demo-Modus
 
@@ -1057,9 +1040,12 @@ Der Demo-Datensatz ist synthetisch, aber in sich konsistent:
 ## Tests
 
 ```bash
-cd backend && .venv/bin/python -m pytest -q
-cd frontend && npx tsc -b && npx vitest run
+cd backend && .venv/bin/ruff check . && .venv/bin/pytest
+cd frontend && npm run typecheck && npm run lint && npm test
+cd streamdeck && npm test
 ```
+
+Dieselben Prüfungen laufen bei jedem Hochladen auf GitHub (`.github/workflows/tests.yml`).
 
 `backend/tests/test_ai.py` simuliert LM Studio (feste Antworten, Werkzeugaufrufe, Server ohne
 JSON-Schema, Ausfall) und braucht kein Sprachmodell.

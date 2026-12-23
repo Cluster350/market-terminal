@@ -11,7 +11,7 @@ from app.cache import TTLCache
 from app.config import settings
 from app.eodhd import mapping
 from app.main import create_app
-from app.models import Dividends, Quote, SearchHit
+from app.models import Dividends, SearchHit
 from app.providers.demo import DemoProvider
 from app.services import metrics
 from app.services.terminal import Terminal

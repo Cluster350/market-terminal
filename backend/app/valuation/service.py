@@ -19,10 +19,10 @@ from typing import Any, Optional
 from ..errors import NotFound, TerminalError
 from ..models import ScreenRow
 from ..providers.base import ScreenFilter
+from ..sectors import SECTOR_DE
 from .bands import Bands
 from .calc import LAGS, CompanyVal, GroupVal, aggregate, chain_index, company_bands, company_val, sector_relative
 from .models import ValBands, ValDetail, ValMember, ValOverview, ValRow, ValSectorRel, ValSeries
-from ..sectors import SECTOR_DE
 
 log = logging.getLogger("terminal.valuation")
 

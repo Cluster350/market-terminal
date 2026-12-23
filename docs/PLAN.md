@@ -3,7 +3,9 @@
 Ein Finanzterminal im Stil von Bloomberg Terminal und Reuters/LSEG Workspace, gespeist aus der EODHD-API (EOD Historical Data).
 Drei Module: **Aktien-Dashboard**, **Makro-Dashboard**, **Aktien-Screener**.
 
-Stand: 29.10.2026 · Status: **umgesetzt** (Bedienung und Start siehe [README.md](README.md))
+Stand: 29.10.2026 · Status: **ursprünglicher Plan (historisch)** – umgesetzt wurde eine schlankere Architektur ohne
+Datenbank, Job-Queue und Docker (TTL-Cache im Speicher, JSON-Dateien für Depot und Alarme). Den aktuellen Aufbau beschreibt
+[ENTWICKLUNG.md](ENTWICKLUNG.md), Bedienung und Start [README.md](../README.md).
 
 > **Abweichungen vom Plan bei der Umsetzung**
 > - Zusätzlich gebaut: News-Terminal `TOP` mit Filtern, Suche, Eilmeldungen und Leseansicht.

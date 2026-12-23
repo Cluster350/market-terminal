@@ -1,0 +1,31 @@
+# Werkzeuge für das Backend (keine Paketdefinition – installiert wird über requirements*.txt)
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+filterwarnings = [
+    "ignore::DeprecationWarning:starlette.*",
+    "ignore::DeprecationWarning:websockets.*",
+]
+
+[tool.ruff]
+line-length = 160
+target-version = "py311"
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+# Fehlerklassen, die echte Fehler finden (pyflakes, pycodestyle-Fehler, Importreihenfolge, Bugbear-Auswahl)
+select = ["E", "F", "W", "I", "B006", "B008", "B015", "B018", "UP"]
+ignore = [
+    "E501",   # lange Zeilen: Tabellen und Texte bleiben lesbar in einer Zeile
+    "E731",   # kurze Lambdas als lokale Helfer
+    "E741",   # l/I in mathematischen Formeln
+    "UP007",  # Optional[...] bleibt (einheitlich im ganzen Backend)
+    "UP006", "UP035",  # typing.List/Dict-Altlasten nicht massenhaft umschreiben
+    "B008",   # FastAPI: Query(...) als Standardwert ist gewollt
+    "UP017", "UP038",  # dt.timezone.utc und isinstance(x, (a, b)) bleiben
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]

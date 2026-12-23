@@ -61,7 +61,7 @@ async def remote_events(request: Request, window: str = "main"):
             while True:
                 try:
                     ev = await asyncio.wait_for(q.get(), timeout=15)
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     if await request.is_disconnected():
                         return
                     yield ": lebt\n\n"

@@ -18,7 +18,9 @@ from ..services.tickers import normalize
 from . import demo
 from .agent import run_agent
 from .brief import gather_brief_data, llm_brief
-from .claude import DEFAULT_MODEL as CLAUDE_DEFAULT, DEFAULT_NEWS_MODEL as CLAUDE_NEWS_DEFAULT, ClaudeClient
+from .claude import DEFAULT_MODEL as CLAUDE_DEFAULT
+from .claude import DEFAULT_NEWS_MODEL as CLAUDE_NEWS_DEFAULT
+from .claude import ClaudeClient
 from .client import AIUnavailable, LLMClient
 from .models import AiStatus, AskRequest, AskResult, Brief, BriefRequest, NewsInput, NewsInsight, NewsInsightResult, NewsRequest
 from .news import NEWS_SCHEMA, InsightQueue, news_messages, parse_insight

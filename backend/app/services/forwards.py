@@ -9,10 +9,9 @@ kurzlaufender Staatsanleihen – eine Näherung an die Geldmarktsätze.
 
 from __future__ import annotations
 
-import math
-
 import asyncio
 import datetime as dt
+import math
 from typing import Optional
 
 from ..errors import BadRequest, TerminalError

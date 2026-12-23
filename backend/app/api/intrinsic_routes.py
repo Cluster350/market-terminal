@@ -8,8 +8,8 @@ from typing import Optional
 from fastapi import APIRouter, Request
 from pydantic import BaseModel
 
-from ..intrinsic.models import IntrinsicResult
 from ..errors import BadRequest
+from ..intrinsic.models import IntrinsicResult
 from ..intrinsic.service import LEVER_SPECS, IntrinsicService
 from ..services.tickers import normalize
 

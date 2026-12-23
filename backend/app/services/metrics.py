@@ -107,14 +107,6 @@ def high_low_52w(highs: Sequence[Optional[float]], lows: Sequence[Optional[float
     return (max(h) if h else None, min(l) if l else None)
 
 
-def dist_from_high(closes: Sequence[Optional[float]], highs: Sequence[Optional[float]]) -> Optional[float]:
-    vals = _clean(closes)
-    hi, _ = high_low_52w(highs, highs)
-    if not vals or hi is None:
-        return None
-    return pct(vals[-1], hi)
-
-
 def last_n(values: Sequence[Optional[float]], n: int) -> list[float]:
     return [round_price(v) for v in _clean(values)[-n:]]  # Kleinstkurse mit gültigen Stellen
 

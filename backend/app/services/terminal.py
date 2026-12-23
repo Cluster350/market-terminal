@@ -14,8 +14,6 @@ from ..cache import TTLCache
 from ..errors import BadRequest, NotFound, PlanNotIncluded, TerminalError
 from ..models import (
     Company,
-    EarningsEvent,
-    PeerResult,
     CountryRow,
     CountryTable,
     CountryValue,
@@ -23,6 +21,7 @@ from ..models import (
     CurvePoint,
     Dividends,
     Earnings,
+    EarningsEvent,
     EconEvent,
     Financials,
     History,
@@ -33,6 +32,7 @@ from ..models import (
     NewsItem,
     NewsPage,
     OptionContract,
+    PeerResult,
     Quote,
     ScreenField,
     ScreenResult,

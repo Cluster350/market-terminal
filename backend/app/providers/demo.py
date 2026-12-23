@@ -14,18 +14,21 @@ import datetime as dt
 import hashlib
 import math
 import random
-from functools import lru_cache
+from functools import cache, lru_cache
 from typing import Any, Callable, Optional
 from zoneinfo import ZoneInfo
 
+from ..crypto.universe import COIN_NAMES
 from ..eodhd import mapping
 from ..errors import NotFound
+from ..factors.universe import REGIONS as FACTOR_REGIONS
+from ..factors.universe import FactorDef
 from ..models import (
     Company,
-    EarningsEvent,
     CountryValue,
     Dividends,
     Earnings,
+    EarningsEvent,
     EconEvent,
     Financials,
     History,
@@ -39,18 +42,15 @@ from ..models import (
 )
 from ..services import metrics
 from ..services.util import pct
-from ..crypto.universe import COIN_NAMES
-from ..factors.universe import REGIONS as FACTOR_REGIONS, FactorDef
 from . import demo_data as D
 from .base import (
     COUNTRIES,
+    CURVE_TENORS,
     FX,
     INDICES,
-    MACRO_INDICATORS,
+    WORLD,
     Catalog,
     Instrument,
-    CURVE_TENORS,
-    WORLD,
     ScreenFilter,
     curve_catalog,
 )
@@ -433,7 +433,7 @@ class DemoProvider:
 
         if ticker in CROSSES:
             # Kreuzkurse aus den USD-Paaren ableiten, damit keine Arbitrage entsteht
-            (a, b), op_ = CROSSES[ticker], None
+            a, b = CROSSES[ticker]
             sa, sb = self._daily(a), self._daily(b)
             mb = dict(zip(sb["days"], sb["c"]))
             pairs = [(d, ca, mb[d]) for d, ca in zip(sa["days"], sa["c"]) if d in mb]
@@ -1413,7 +1413,7 @@ class DemoProvider:
             rev = level(end.year) / 4 * season[(end.month - 1) // 3] * r.uniform(0.97, 1.03)
             return income(rev, r)["netIncome"]
 
-        @lru_cache(maxsize=None)
+        @cache
         def dps_of(year: int) -> float:
             """Dividende je Aktie für ``year`` aus dem Gewinn des Vorjahres. Fest je Jahr: früher
             hing sie am aktuellen TTM-EPS, und mit jedem Bericht änderte sich die ganze Historie."""
@@ -1463,8 +1463,6 @@ class DemoProvider:
         rev_ttm = sum(q_rev[q] for q in last4)
         net_ttm = sum(q_net[q] for q in last4)
         eps_ttm = net_ttm / shares
-        prev4 = quarters[4:8]
-        rev_prev = sum(q_rev[q] for q in prev4) if len(prev4) == 4 else None
         latest_q, year_ago_q = quarters[0], quarters[4] if len(quarters) > 4 else None
         ebitda_ttm = sum(float(q_inc[q.isoformat()]["ebitda"]) for q in last4)
         bal_latest = q_bal[quarters[0].isoformat()]
@@ -1787,7 +1785,7 @@ class DemoProvider:
         return items
 
     @staticmethod
-    @lru_cache(maxsize=None)
+    @cache
     def _news_scale(c: tuple) -> float:
         """Kleinere Unternehmen erscheinen seltener in den Nachrichten (längere Fenster)."""
         biggest = max(x[5] for x in D.COMPANIES)

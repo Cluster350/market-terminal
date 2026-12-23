@@ -8,10 +8,10 @@ from typing import Any, Optional, Protocol
 
 from ..models import (
     Company,
-    EarningsEvent,
     CountryValue,
     Dividends,
     Earnings,
+    EarningsEvent,
     EconEvent,
     Financials,
     History,

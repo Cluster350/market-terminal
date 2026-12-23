@@ -15,13 +15,13 @@ from zoneinfo import ZoneInfo
 
 from ..models import NewsItem
 from ..providers import demo_data as D
+from ..sectors import SECTOR_DE
 from ..services.terminal import Terminal
 from ..services.tickers import display
 from .agent import suggestions_from, unverified_numbers
 from .brief import BriefData
 from .models import AskRequest, AskResult, Brief, BriefPoint, BriefSection, NewsInput, NewsInsight, ToolTrace
 from .tools import resolve_ticker, run_tool, summarize
-from ..sectors import SECTOR_DE
 
 DEMO_MODEL = "Demo-KI (regelbasiert, kein Sprachmodell)"
 BERLIN = ZoneInfo("Europe/Berlin")

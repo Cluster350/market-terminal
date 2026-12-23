@@ -6,7 +6,7 @@ import { PAL } from "../theme/palette";
 import type { EOption } from "../components/EChart";
 import { Empty, ErrorState, Loading, Seg } from "../components/ui";
 import { explain } from "../lib/glossary";
-import { fmt, fmtDate, fmtPct, tone } from "../lib/format";
+import { fmt, fmtDate, fmtPct, tone, fmtSigned } from "../lib/format";
 import {
   FX_PAIRS,
   HOME_CURRENCIES,
@@ -32,7 +32,7 @@ const TIP = { backgroundColor: "#111", borderColor: PAL.ruleStrong, textStyle: {
 
 const pctOrDash = (x: number | null | undefined, d = 2) => (x === null || x === undefined ? "–" : `${fmt(x, d)} %`);
 const signedPct = (x: number | null | undefined, d = 2) => fmtPct(x, d);
-const bp = (x: number | null | undefined) => (x === null || x === undefined ? "–" : `${x > 0 ? "+" : ""}${fmt(x, 0)} bp`);
+const bp = (x: number | null | undefined) => (x === null || x === undefined ? "–" : `${fmtSigned(x, 0)} bp`);
 
 function Chart({ option, height = 200, title }: { option: EOption; height?: number; title?: string }) {
   return (
@@ -107,7 +107,7 @@ function FxView({ ticker }: { ticker: string | null }) {
                   <td className="num">{pctOrDash(r.baseRate)}</td>
                   <td className="num">{pctOrDash(r.quoteRate)}</td>
                   <td className="num"><b>{fmt(r.outright, digits)}</b></td>
-                  <td className={`num ${tone(r.points, 1)}`}>{r.points === null ? "–" : `${r.points > 0 ? "+" : ""}${fmt(r.points, 1)}`}</td>
+                  <td className={`num ${tone(r.points, 1)}`}>{r.points === null ? "–" : fmtSigned(r.points, 1)}</td>
                   <td className={`num ${tone(r.premiumPa, 2)}`}>{signedPct(r.premiumPa)}</td>
                 </tr>
               ))}

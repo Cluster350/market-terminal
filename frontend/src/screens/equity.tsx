@@ -27,8 +27,7 @@ import {
   isNum,
   safeUrl,
   sectorDe,
-  tone,
-} from "../lib/format";
+  tone, fmtSigned } from "../lib/format";
 import { useCompany, useDividends, useEarnings, useFinancials, useHistory, useQuotes } from "../lib/queries";
 import type { Company, Earnings, StatementRow } from "../lib/types";
 import { InstrumentOverview, NotForInstrument } from "./extra";
@@ -452,7 +451,7 @@ export function FA({ ticker }: ScreenProps) {
                           <Spark data={r.values.slice().reverse().filter(isNum)} width={64} height={14} color="var(--label)" />
                         </td>
                         <td className={`num ${outflow ? "" : tone(delta)}`} title={outflow ? "Veränderung des Betrags (Abfluss)" : undefined}>
-                          {signFlip && r.kind !== "ratio" ? <span className="muted" title="Vorzeichenwechsel – Veränderung nicht aussagekräftig">n. a.</span> : delta === null ? DASH : r.kind === "ratio" ? `${delta > 0 ? "+" : ""}${fmt(delta, 1)} Pp` : fmtPct(delta, 1)}
+                          {signFlip && r.kind !== "ratio" ? <span className="muted" title="Vorzeichenwechsel – Veränderung nicht aussagekräftig">n. a.</span> : delta === null ? DASH : r.kind === "ratio" ? `${fmtSigned(delta, 1)} Pp` : fmtPct(delta, 1)}
                         </td>
                       </tr>
                     );
