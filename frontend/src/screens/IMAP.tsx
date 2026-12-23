@@ -95,7 +95,7 @@ export default function IMAP(_: ScreenProps) {
           top: 0,
           left: 0,
           upperLabel: { show: true, height: 16, color: PAL.label, fontSize: 10, backgroundColor: "#111" },
-          label: { show: true, color: "#fff", fontSize: 10, lineHeight: 13, rich: { b: { fontWeight: "bold", fontSize: 11 } } },
+          label: { show: true, position: "insideTopLeft", color: "#fff", fontSize: 10, lineHeight: 13, rich: { b: { fontWeight: "bold", fontSize: 11 } } },
           itemStyle: { borderColor: "#000", borderWidth: 1, gapWidth: 1 },
           levels: [
             { itemStyle: { borderColor: "#000", borderWidth: 2, gapWidth: 2 }, upperLabel: { show: true } },

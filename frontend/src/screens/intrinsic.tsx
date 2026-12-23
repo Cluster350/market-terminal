@@ -81,8 +81,12 @@ function distOption(d: NonNullable<IntrinsicResult["distribution"]>, value: numb
   if (!d.bins.length) return null;
   const mid = d.bins.map((b) => (b.lo + b.hi) / 2);
   const marks: Record<string, unknown>[] = [];
-  if (isNum(price)) marks.push({ xAxis: price, lineStyle: { color: PAL.label, width: 2 }, label: { formatter: `Kurs ${fmt(price, 2)}`, color: PAL.label } });
-  if (isNum(value)) marks.push({ xAxis: value, lineStyle: { color: PAL.value, width: 1.5 }, label: { formatter: `Wert ${fmt(value, 2)}`, color: PAL.value } });
+  // Kurs und Wert liegen oft dicht beieinander: Beschriftung der linken Linie nach links, der rechten nach rechts –
+  // sonst stehen beide Texte übereinander
+  const valueLeft = isNum(price) && isNum(value) && value <= price;
+  const side = (left: boolean) => ({ align: left ? "right" : "left", padding: left ? [0, 4, 0, 0] : [0, 0, 0, 4] });
+  if (isNum(price)) marks.push({ xAxis: price, lineStyle: { color: PAL.label, width: 2 }, label: { formatter: `Kurs ${fmt(price, 2)}`, color: PAL.label, ...side(!valueLeft) } });
+  if (isNum(value)) marks.push({ xAxis: value, lineStyle: { color: PAL.value, width: 1.5 }, label: { formatter: `Wert ${fmt(value, 2)}`, color: PAL.value, ...side(valueLeft) } });
   if (isNum(d.p10)) marks.push({ xAxis: d.p10, lineStyle: { color: "#777", type: "dashed" }, label: { formatter: "P10", color: "#888" } });
   if (isNum(d.p90)) marks.push({ xAxis: d.p90, lineStyle: { color: "#777", type: "dashed" }, label: { formatter: "P90", color: "#888" } });
   const bounds = distAxisBounds(d.bins, [price, value]); // Kurs und Wert immer im sichtbaren Bereich
