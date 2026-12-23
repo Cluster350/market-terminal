@@ -254,7 +254,7 @@ class DeckService:
             log.info("Stream Deck: Alarme nicht lesbar (%s)", e)
             return
         ev = state.events[0] if state.events else None
-        out.alerts = DeckAlerts(active=sum(1 for a in state.alerts if a.active), last_event_id=ev.id if ev else None,
+        out.alerts = DeckAlerts(active=sum(1 for a in state.alerts if a.alarm and a.active), last_event_id=ev.id if ev else None,
                                 last_event_at=ev.at if ev else None, last_event=ev.message if ev else None)
 
     async def _news(self, out: DeckData) -> None:

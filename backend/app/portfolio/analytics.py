@@ -68,9 +68,9 @@ def _cov(a: Sequence[float], b: Sequence[float]) -> Optional[float]:
     return sum((x - ma) * (y - mb) for x, y in zip(a, b)) / (n - 1)
 
 
-def _vol_pa(r: Sequence[float]) -> Optional[float]:
+def _vol_pa(r: Sequence[float], per_year: int = TRADING_DAYS) -> Optional[float]:
     v = _cov(r, r)
-    return None if v is None else math.sqrt(v * TRADING_DAYS) * 100
+    return None if v is None else math.sqrt(v * per_year) * 100
 
 
 def _beta(r: Sequence[float], rb: Sequence[float]) -> Optional[float]:
@@ -375,9 +375,19 @@ async def _risk(t: Terminal, p: Portfolio, rows: list[PositionRow], fx: FxBook, 
     if not usable:
         return
 
-    # Raster: alle Handelstage des letzten Jahres, ab dem Tag, an dem jede Position einen Kurs hat
+    # Raster: alle Handelstage des letzten Jahres, ab dem Tag, an dem jede Position einen Kurs hat. Kryptowerte
+    # handeln auch am Wochenende: Mit Börsenwerten im Depot zählen nur deren Handelstage (Wochenendbewegungen der
+    # Coins landen im Montag), sonst stünden für Aktien Nullrenditen im Raster und Schwankung und VaR fielen zu
+    # niedrig aus. Ein reines Krypto-Depot rechnet mit Kalendertagen und 365 Tagen pro Jahr.
     first = max(next(d[:10] for d, c in zip(h.t, h.c) if c is not None) for _, _, h in usable)
-    grid = sorted({d[:10] for _, _, h in usable for d, c in zip(h.t, h.c) if c is not None and d[:10] >= max(start, first)})
+    exchange = [h for pos, _, h in usable if not pos.ticker.upper().endswith(".CC")]
+    per_year = TRADING_DAYS if exchange else 365
+    src = exchange or [h for _, _, h in usable]
+    all_days = sorted({d[:10] for h in src for d, c in zip(h.t, h.c) if c is not None})
+    # Ausgangspunkt wie in GP/WEI „1J“: letzter Schlusskurs am oder vor dem Stichtag vor einem Jahr
+    i0 = bisect.bisect_right(all_days, start) - 1
+    lower = max(all_days[i0] if i0 >= 0 else start, first)
+    grid = [d for d in all_days if d >= lower]
     if len(grid) < MIN_OBS:
         out.notes.append("Zu wenig gemeinsame Kurshistorie für Risikokennzahlen.")
         return
@@ -406,7 +416,7 @@ async def _risk(t: Terminal, p: Portfolio, rows: list[PositionRow], fx: FxBook, 
     rb = _returns(bench_base) if bench_base else None
 
     risk = Risk(days=len(rp))
-    risk.vol = _vol_pa(rp)
+    risk.vol = _vol_pa(rp, per_year)
     risk.return_1y = (v[-1] / v[0] - 1.0) * 100
     risk.max_drawdown, risk.drawdown_peak, risk.drawdown_trough = _drawdown(grid, v)
     srt = sorted(rp)
@@ -418,7 +428,7 @@ async def _risk(t: Terminal, p: Portfolio, rows: list[PositionRow], fx: FxBook, 
     risk.es95 = max(0.0, -_mean(tail)) * now_total
     if rb:
         risk.beta = _beta(rp, rb)
-        risk.bench_vol = _vol_pa(rb)
+        risk.bench_vol = _vol_pa(rb, per_year)
         risk.bench_return_1y = (bench_base[-1] / bench_base[0] - 1.0) * 100  # type: ignore[index]
 
     # Gewichte, Konzentration, Risikobeitrag (aktuelle Gewichte, Kovarianz der Tagesrenditen)
@@ -440,7 +450,7 @@ async def _risk(t: Terminal, p: Portfolio, rows: list[PositionRow], fx: FxBook, 
     cw = [sum(cov[i][j] * weights[j] for j in range(n)) for i in range(n)]
     var_p = sum(weights[i] * cw[i] for i in range(n))
     for i, (_, r, _) in enumerate(usable):
-        r.vol = _vol_pa(rets[i])
+        r.vol = _vol_pa(rets[i], per_year)
         if rb:
             r.beta = _beta(rets[i], rb)
         if var_p > 0:

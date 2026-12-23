@@ -223,7 +223,7 @@ class CryptoService:
                 ticker=t, name=name, symbol=t.split("-")[0], last=last, chg_1d=chg_1d, chg_24h=c24, high_24h=h24, low_24h=l24,
                 chg_7d=metrics.perf_since(dates, closes, days=7), chg_30d=metrics.perf_since(dates, closes, days=30),
                 chg_ytd=metrics.perf_ytd(dates, closes, today=today), chg_1y=metrics.perf_since(dates, closes, months=12),
-                vol_30d=calc.vol(pts, 30), from_high=hi, high_date=hi_date,
+                vol_30d=calc.vol(pts, 30, per_year=metrics.obs_per_year([d for d, _ in pts])), from_high=hi, high_date=hi_date,
                 corr_btc=None if t == "BTC-USD.CC" else calc.corr(calc.log_returns(calc.window(usd, 90)), btc_ret),
                 above_200d=None if s200 is None else last > s200,
                 market_cap=cap, supply=supply, max_supply=info.get("max_supply"),

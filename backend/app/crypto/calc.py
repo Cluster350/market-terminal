@@ -1,6 +1,6 @@
 """Rechenkern der Kryptoübersicht: Renditen, Schwankung, Korrelation, Abstand zum Hoch.
 
-Kryptowährungen handeln täglich rund um die Uhr; Schwankungen werden deshalb mit 365 Tagen
+Kryptowährungen handeln täglich rund um die Uhr; Schwankungen werden mit der Zahl der Kurse pro Jahr
 hochgerechnet (Aktien: 252 Handelstage). Alle Fenster schauen auf Kalendertage.
 """
 

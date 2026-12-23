@@ -43,7 +43,25 @@ def perf_ytd(dates: Sequence[str], closes: Sequence[Optional[float]], today: Opt
     return pct(last, base)
 
 
-def annual_vol(closes: Sequence[Optional[float]], window: int = 252) -> Optional[float]:
+def obs_per_year(dates: Sequence[str]) -> int:
+    """Kurse pro Jahr laut Datumsreihe: Aktien rund 252, Kryptowerte mit Wochenendkursen 365. Damit wird jede
+    Schwankung mit der Zahl hochgerechnet, die zur Reihe passt (fest 252 unterschätzte Krypto um gut 15 %)."""
+    if len(dates) < 30:
+        return 252
+    try:
+        last = dt.date.fromisoformat(dates[-1][:10])
+        first = dt.date.fromisoformat(dates[0][:10])
+    except ValueError:
+        return 252
+    span = min(365, (last - first).days)
+    if span < 60:
+        return 252
+    start = (last - dt.timedelta(days=span)).isoformat()
+    n = sum(1 for d in dates if d[:10] > start)
+    return max(240, min(366, round(n * 365 / span)))
+
+
+def annual_vol(closes: Sequence[Optional[float]], window: int = 252, per_year: int = 252) -> Optional[float]:
     vals = _clean(closes)[-(window + 1):]
     if len(vals) < 21:
         return None
@@ -52,7 +70,7 @@ def annual_vol(closes: Sequence[Optional[float]], window: int = 252) -> Optional
         return None
     mean = sum(rets) / len(rets)
     var = sum((r - mean) ** 2 for r in rets) / (len(rets) - 1)
-    return math.sqrt(var) * math.sqrt(252) * 100.0
+    return math.sqrt(var) * math.sqrt(per_year) * 100.0
 
 
 def rsi(closes: Sequence[Optional[float]], period: int = 14) -> Optional[float]:
@@ -165,4 +183,4 @@ def annual_vol_dated(dates: Sequence[str], closes: Sequence[Optional[float]], da
         return None
     start = (dt.date.fromisoformat(dates[-1][:10]) - dt.timedelta(days=days)).isoformat()
     window = [c for d, c in zip(dates, closes) if c is not None and d[:10] >= start]
-    return annual_vol(window, window=len(window))
+    return annual_vol(window, window=len(window), per_year=obs_per_year(dates))

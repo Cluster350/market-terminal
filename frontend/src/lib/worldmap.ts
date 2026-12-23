@@ -69,7 +69,8 @@ export const METRICS: Metric[] = [
   { key: "infl", group: "macro", label: "Inflation", unit: "%", digits: 1, scale: "lowGood", signed: false, domain: [0, 8], ...macro("inflation_consumer_prices_annual") },
   { key: "unemp", group: "macro", label: "Arbeitslosigkeit", unit: "%", digits: 1, scale: "lowGood", signed: false, domain: [3, 12], ...macro("unemployment_total_percent") },
   { key: "debt", group: "macro", label: "Staatsschulden/BIP", unit: "%", digits: 0, scale: "lowGood", signed: false, domain: [30, 130], ...macro("debt_percent_gdp") },
-  { key: "real", group: "macro", label: "Realzins (10 J. − Inflation)", unit: "%", digits: 1, scale: "diverging", signed: true, ...macro("real_interest_rate") },
+  // Rendite minus letzte Jahresinflation – nicht der Weltbank-„Realzins“ aus ECST (anderer Wert)
+  { key: "real", group: "rates", label: "Realrendite 10 J. (− Inflation)", unit: "%", digits: 1, scale: "diverging", signed: true, value: (c) => c.macro.real_yield_10y?.value ?? null },
 ];
 
 export const METRIC_BY_KEY: Record<string, Metric> = Object.fromEntries(METRICS.map((m) => [m.key, m]));

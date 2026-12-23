@@ -128,9 +128,10 @@ Demo-Modus startet ein Muster-Depot zum Ausprobieren. Der KI-Assistent kann das 
 Die Weltkarte färbt rund 35 Länder nach einer Kennzahl ein; daneben steht die Rangliste.
 - **Aktien:** Wertentwicklung des wichtigsten Index je Land heute, über 1 Woche, 1 Monat oder seit
   Jahresbeginn (grün steigend, rot fallend, in Landeswährung).
-- **Zinsen:** Rendite der zehnjährigen Staatsanleihe oder ihre Veränderung über einen Monat in
-  Basispunkten (steigende Renditen rot).
-- **Konjunktur:** BIP-Wachstum, Inflation, Arbeitslosigkeit, Staatsschulden und Realzins
+- **Zinsen:** Rendite der zehnjährigen Staatsanleihe, ihre Veränderung über einen Monat in
+  Basispunkten (steigende Renditen rot) und die **Realrendite 10 J.** = Rendite minus letzte Jahresinflation.
+  Das ist nicht der „Realzins“ der Weltbank in ECST (Kreditzins minus Teuerung) – die Werte weichen ab.
+- **Konjunktur:** BIP-Wachstum, Inflation, Arbeitslosigkeit und Staatsschulden
   (Jahreswerte, Weltbank-Basis; grün = günstig, rot = ungünstig).
 - Ausschnitte Welt, Europa, Amerika, Asien/Pazifik. Mit der Maus über ein Land zeigt Wert und
   Index bzw. Anleihe, ein Klick öffnet den Index- bzw. Renditechart (Konjunktur: ECST).

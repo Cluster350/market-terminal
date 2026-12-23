@@ -82,6 +82,9 @@ async def event(fs: ForecastService, t: Terminal, country: str, name: str, h: in
 def realized_vol_blocks(closes: list[float], dates: list[str], window: int = VOL_WINDOW) -> tuple[list[str], list[float]]:
     """Schwankung je Block von `window` Handelstagen (annualisiert, in %), vom jüngsten Tag rückwärts
     in vollen Blöcken gezählt; Ergebnis älteste zuerst."""
+    from ..services.metrics import obs_per_year
+
+    per_year = obs_per_year(dates)
     rets: list[float] = []
     rdates: list[str] = []
     for i in range(1, len(closes)):
@@ -94,7 +97,7 @@ def realized_vol_blocks(closes: list[float], dates: list[str], window: int = VOL
     end = len(rets)
     while end - window >= 0:
         block = rets[end - window : end]
-        out_v.append(math.sqrt(252 * sum(r * r for r in block) / window) * 100)
+        out_v.append(math.sqrt(per_year * sum(r * r for r in block) / window) * 100)
         out_t.append(rdates[end - 1])
         end -= window
     return out_t[::-1], out_v[::-1]

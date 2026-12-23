@@ -173,10 +173,36 @@ class Terminal:
         result: list[Quote] = await self._cached(key, "quote", lambda: self.p.quotes(tickers))
         by = {q.ticker: q for q in result}
         out = [by.get(t, Quote(ticker=t)) for t in tickers]
+        missing = [q.ticker for q in out if q.name is None or q.currency is None]
+        if missing:
+            # EODHD liefert im Kursabruf weder Namen noch Währung (die Demo schon): einmal je Tag aus der Suche
+            meta = await self._meta(missing)
+            out = [
+                q.model_copy(update={"name": q.name or meta[q.ticker][0], "currency": q.currency or meta[q.ticker][1]})
+                if q.ticker in meta else q
+                for q in out
+            ]
         if self.realtime is not None:
             # jüngere Echtzeit-Kurse einsetzen: Kopfzeilen, Watchlist, Depot und Alarme laufen live
             out = [self.realtime.overlay(q) for q in out]
         return out
+
+    async def _meta(self, tickers: list[str]) -> dict[str, tuple[Optional[str], Optional[str]]]:
+        """Name und Handelswährung je Ticker aus der Suche (24 h gemerkt). Höchstens 4 s warten: Beim ersten
+        Aufruf einer langen Watchlist kommen die Kurse lieber ohne Namen als verspätet."""
+        async def one(t: str) -> tuple[Optional[str], Optional[str]]:
+            code = t.rpartition(".")[0] or t
+
+            async def load() -> tuple[Optional[str], Optional[str]]:
+                async with self._sem:
+                    hits = await self.p.search(code, 8)
+                hit = next((h for h in hits if h.ticker == t), None)
+                return (hit.name, currency_code(hit.currency)) if hit else (None, None)
+
+            return await self._cached(f"meta:{t}", "search", load)
+
+        results = await asyncio.gather(*(asyncio.wait_for(one(t), 4) for t in tickers[:80]), return_exceptions=True)
+        return {t: r for t, r in zip(tickers, results) if isinstance(r, tuple)}
 
     async def history(self, ticker: str) -> History:
         return await self._cached(f"hist:{ticker}", "history", lambda: self.p.history(ticker))
@@ -227,7 +253,19 @@ class Terminal:
         return await self._cached(f"earn:{ticker}", "fund", lambda: self.p.earnings(ticker))
 
     async def dividends(self, ticker: str) -> Dividends:
-        return await self._cached(f"div:{ticker}", "fund", lambda: self.p.dividends(ticker))
+        d: Dividends = await self._cached(f"div:{ticker}", "fund", lambda: self.p.dividends(ticker))
+        if d.yield_ttm is None and d.ttm:
+            # Rendite der letzten 12 Monate zum aktuellen Kurs (EODHD liefert sie nicht mit)
+            try:
+                last = (await self.quotes([ticker]))[0].last
+            except TerminalError:
+                last = None
+            y = d.ttm / last if last else None
+            if y is not None and y > 0.5 and ticker.endswith(".LSE"):
+                y /= 100  # Kurs in Pence (GBX), Dividende in Pfund
+            if y is not None and y <= 0.5:  # über 50 %: Einheiten passen nicht zusammen – lieber nichts zeigen
+                d = d.model_copy(update={"yield_ttm": round(y, 5)})
+        return d
 
     # --- News ------------------------------------------------------------------------
 
@@ -553,15 +591,14 @@ class Terminal:
                 if row.country in out:
                     out[row.country].macro = row.values
             indicators, note = table.indicators, table.note
-            # Realzins einheitlich als Rendite 10 J. minus Inflation (die Jahresreihe nutzte eine andere
-            # Definition und zeigte z. B. für die Türkei −9,5 % trotz 31,8 % Rendite und 25,4 % Inflation)
+            # Realrendite 10 J. = Rendite der Staatsanleihe minus Inflation, unter eigenem Schlüssel. Der
+            # Weltbank-„Realzins“ (Kreditzins − BIP-Deflator) bleibt unverändert und heißt in ECST, KI und
+            # Prognose genauso – früher stand unter demselben Schlüssel hier ein anderer Wert als dort.
             await asyncio.gather(*(bond(iso, cc) for iso, _, cc, _, _ in WORLD if cc))
             for c in out.values():
                 infl = c.macro.get("inflation_consumer_prices_annual")
                 if c.bond and c.bond.value is not None and infl is not None and infl.value is not None:
-                    c.macro["real_interest_rate"] = infl.model_copy(update={"value": round(c.bond.value - infl.value, 2)})
-                else:
-                    c.macro.pop("real_interest_rate", None)
+                    c.macro["real_yield_10y"] = infl.model_copy(update={"value": round(c.bond.value - infl.value, 2)})
         return WorldMap(group=group, countries=list(out.values()), indicators=indicators, as_of=as_of, note=note)  # type: ignore[arg-type]
 
     def screen_fields(self) -> list[ScreenField]:
@@ -786,7 +823,13 @@ class Terminal:
             raise BadRequest("Enddatum liegt vor Startdatum.")
         if (end - start).days > 31:
             raise BadRequest("Maximal 31 Tage pro Abfrage.")
-        return await self._cached(f"evts:{start}:{end}", "calendar", lambda: self.p.earnings_calendar(start, end))
+        events: list[EarningsEvent] = await self._cached(f"evts:{start}:{end}", "calendar", lambda: self.p.earnings_calendar(start, end))
+        missing = list(dict.fromkeys(e.ticker for e in events if not e.name))[:80]
+        if not missing:
+            return events
+        # EODHD liefert im Kalender keine Firmennamen: für die ersten 80 aus der Suche (24 h gemerkt)
+        meta = await self._meta(missing)
+        return [e.model_copy(update={"name": meta[e.ticker][0]}) if not e.name and meta.get(e.ticker, (None,))[0] else e for e in events]
 
     async def peers(self, ticker: str, limit: int = 12) -> PeerResult:
         """Vergleichsgruppe: gleiche Branche, bei zu wenigen Treffern gleicher Sektor."""

@@ -166,13 +166,26 @@ async def _news(t: Terminal, a: dict) -> dict:
     }
 
 
+# Länder in den KI-Werkzeugen: Das Modell schreibt „UK“, „GB“ oder „Großbritannien“. Kalender und Prognose
+# nutzen ISO-Codes (GB), Zinskurven die Terminal-Codes (UK) – hier einmal für alle Werkzeuge übersetzt.
+_LAND_NAMEN = {"DEUTSCHLAND": "DE", "USA": "US", "VEREINIGTE STAATEN": "US", "AMERIKA": "US", "GROSSBRITANNIEN": "GB",
+               "GROẞBRITANNIEN": "GB", "ENGLAND": "GB", "UK": "GB", "ITALIEN": "IT", "JAPAN": "JP", "FRANKREICH": "FR",
+               "SPANIEN": "ES", "SCHWEIZ": "CH", "CHINA": "CN", "EUROZONE": "EU", "EURORAUM": "EU"}
+
+
+def _land_iso(raw: Any) -> Optional[str]:
+    """ISO-2-Code (GB statt UK) aus Code oder deutschem Namen; None, wenn leer."""
+    s = str(raw or "").strip().upper()
+    return _LAND_NAMEN.get(s, s) or None
+
+
 async def _kalender(t: Terminal, a: dict) -> dict:
     today = t.now().date()
     start = _date(a.get("von"), today)
     end = _date(a.get("bis"), start + dt.timedelta(days=6))
     if end < start or (end - start).days > 31:
         end = start + dt.timedelta(days=6)
-    country = str(a.get("land") or "").upper() or None
+    country = _land_iso(a.get("land"))
     events = await t.calendar(start, end, country, int(a.get("wichtigkeit") or 2))
     return {
         "von": start.isoformat(), "bis": end.isoformat(),
@@ -312,7 +325,13 @@ async def _alarme(t: Terminal, a: dict) -> dict:
     if t.alerts_source is None:
         return {"fehler": "Keine Alarme verfügbar."}
     res = await t.alerts_source()
-    status = lambda x: "Marke ohne Alarm" if not x.alarm else "scharf" if x.active else f"ausgelöst {x.triggered_at}"  # noqa: E731
+    def status(x: Any) -> str:  # dieselben vier Zustände wie im Terminal (lib/alerts.ts alertStatus)
+        if not x.alarm:
+            return "Marke ohne Alarm"
+        if x.active:
+            return "scharf"
+        return f"ausgelöst {x.triggered_at}" if x.triggered_at else "aus"
+
     return {
         "alarme": [
             {"ticker": x.ticker, "bedingung": condition_text(x), "status": status(x), "kurs": _px(x.price), "abstand_prozent": _r(x.distance_pct), "notiz": x.note or None}
@@ -346,8 +365,8 @@ async def _zinsen(t: Terminal, a: dict) -> dict:
     """Zinskurve eines Landes mit Veränderung zum Vormonat, Steilheit und eingepreisten künftigen Zinsen."""
     from ..services.forwards import Forwards
 
-    land = str(a.get("land") or "US").strip().upper()
-    land = {"DEUTSCHLAND": "DE", "USA": "US", "GB": "UK", "ITALIEN": "IT", "JAPAN": "JP", "FRANKREICH": "FR"}.get(land, land)
+    land = _land_iso(a.get("land")) or "US"
+    land = "UK" if land == "GB" else land  # Zinskurven heißen im Terminal UK
     curves = await t.curves([land])
     if not curves:
         return {"fehler": f"Keine Zinskurve für {land}."}
@@ -402,14 +421,14 @@ async def _prognose(t: Terminal, a: dict) -> dict:
     if fs is None:
         return {"fehler": "Prognose ist nicht verfügbar."}
     art = str(a.get("art") or "").strip().lower()
-    land = str(a.get("land") or "").strip().upper()
+    land = _land_iso(a.get("land")) or ""
     if art == "schwankung":
         res = await sources.vol(fs, t, await resolve_ticker(t, a.get("ticker")), 3)
     elif art == "termin":
         name = str(a.get("termin") or "").strip()
         if not name or len(land) != 2:
             return {"fehler": "Für einen Konjunkturtermin Land (z. B. US, DE, EU) und Termin (wie im Kalender, z. B. 'CPI YoY') angeben."}
-        res = await sources.event(fs, t, "GB" if land == "UK" else land, name, 3)
+        res = await sources.event(fs, t, land, name, 3)
     else:
         key = str(a.get("kennzahl") or "inflation").strip().lower().replace(" ", "_")
         res = await sources.macro(fs, t, _ISO3.get(land, land or "USA"), _KENNZAHLEN.get(key, key), 3)

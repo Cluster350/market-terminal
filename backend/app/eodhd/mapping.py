@@ -523,6 +523,24 @@ def classify_topic(title: str, tags: Iterable[str]) -> str:
     return "company"
 
 
+# Eilmeldung: Nachrichten, die Kurse sofort bewegen (Übernahme, Gewinnwarnung, Insolvenz, Handelsstopp,
+# Zinsentscheid, Kurssturz). EODHD liefert dafür kein Feld – die Demo setzt es selbst; hier aus Titel und Tags.
+_URGENT = re.compile(
+    r"\bbreaking\b|\bto (acquire|buy|merge)\b|\b(agrees?|agreed) to (buy|acquire|merge|be acquired)|takeover (bid|offer)|"
+    r"\bbuyout\b|merger agreement|profit warning|(cuts?|slashes|lowers|withdraws) (its )?(full.year )?(guidance|outlook|forecast)|"
+    r"\bbankrupt|chapter 11|insolvenc|\bdefaults? on\b|trading (halt|suspended)|\bhalted\b|"
+    r"(fed|ecb|boe|boj|central bank|fomc)\b.{0,40}\b(raises|hikes|cuts|lowers|holds|keeps) (interest )?rates?|rate (decision|hike|cut)\b|"
+    r"\b(plunges?|plummets?|crash(es)?|soars?|skyrockets?)\b.{0,30}\d+(\.\d+)?\s?%|"
+    r"übernahmeangebot|übernimmt|gewinnwarnung|senkt (die )?prognose|insolven|handelsaussetzung|zinsentscheid|"
+    r"(erhöht|senkt) (den )?leitzins",
+    re.IGNORECASE,
+)
+
+
+def is_urgent(title: str, tags: Iterable[str] = ()) -> bool:
+    return bool(_URGENT.search(title + " " + " ".join(tags)))
+
+
 def _source_from_link(link: Optional[str]) -> Optional[str]:
     if not link:
         return None
@@ -555,6 +573,7 @@ def news(data: Any) -> list[NewsItem]:
                 symbols=symbols,
                 tags=tags,
                 topic=classify_topic(title, tags),
+                urgent=is_urgent(title, tags),
                 sentiment=Sentiment(
                     polarity=polarity,
                     pos=num(s.get("pos")) if isinstance(s, dict) else None,
@@ -597,6 +616,23 @@ def importance(event: str) -> int:
     return 1
 
 
+# Einheit aus dem Namen (EODHD liefert keine): Quoten, Raten, Veränderungsraten in %; Stückzahlen und Salden
+# bleiben ohne Einheit, weil die Größenordnung (Tsd./Mio.) je Land verschieden geliefert wird
+_PCT_EVENT = re.compile(
+    r"\b(mom|yoy|qoq)\b|rate|inflation|\bcpi\b|\bppi\b|\bpce\b|gdp|growth|yield|participation|utilization|utilisation",
+    re.IGNORECASE,
+)
+_NO_PCT = re.compile(r"\bpmi\b|index|confidence|sentiment|climate|balance|payrolls|claims|change\b(?!.*(mom|yoy|qoq))", re.IGNORECASE)
+
+
+def econ_unit(label: str, raw: Optional[str] = None) -> Optional[str]:
+    if raw:
+        return raw.strip() or None
+    if _PCT_EVENT.search(label) and not (_NO_PCT.search(label) and not re.search(r"\b(mom|yoy|qoq)\b|rate\b", label, re.IGNORECASE)):
+        return "%"
+    return None
+
+
 def econ_events(data: Any) -> list[EconEvent]:
     out: list[EconEvent] = []
     seen: set[str] = set()  # doppelt gelieferte Termine nur einmal (eindeutige IDs fürs Frontend)
@@ -626,6 +662,7 @@ def econ_events(data: Any) -> list[EconEvent]:
                 previous=num(r.get("previous")),
                 surprise=None if actual is None or est is None else round(actual - est, 6),
                 importance=importance(label),
+                unit=econ_unit(label, text(r.get("unit"))),
             )
         )
     out.sort(key=lambda e: e.date)

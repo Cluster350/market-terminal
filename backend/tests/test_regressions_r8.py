@@ -27,7 +27,7 @@ def test_worldmap_note_matches_group(client):
     assert "Jahreswerte" in macro["note"] and macro["indicators"]
     # der Realzins (Rendite minus Inflation) braucht im Makro-Bereich weiter die Anleihen
     by = {c["iso3"]: c for c in macro["countries"]}
-    assert by["DEU"]["bond"] is not None and "real_interest_rate" in by["DEU"]["macro"]
+    assert by["DEU"]["bond"] is not None and "real_yield_10y" in by["DEU"]["macro"]
 
 
 @pytest.mark.parametrize("host", ["localhost.", "localhost.:8000", "LOCALHOST.:8000", "127.0.0.1.:8000"])
