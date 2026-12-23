@@ -485,12 +485,12 @@ function EpsChart({ e }: { e: Earnings }) {
       {ticks.map((t, i) => (
         <g key={i}>
           <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="#1c1c1c" />
-          <text x={pad.l - 4} y={y(t) + 3} fill="#8f8f8f" fontSize="9" textAnchor="end">
+          <text x={pad.l - 4} y={y(t) + 3} fill={PAL.muted} fontSize="9" textAnchor="end">
             {fmt(t, 2)}
           </text>
         </g>
       ))}
-      <line x1={pad.l} x2={W - pad.r} y1={y(0)} y2={y(0)} stroke="#3a3a3a" />
+      <line x1={pad.l} x2={W - pad.r} y1={y(0)} y2={y(0)} stroke={PAL.ruleStrong} />
       {items.map((it, i) => {
         const x = pad.l + i * bw + bw * 0.22;
         const w = bw * 0.56;
@@ -499,12 +499,12 @@ function EpsChart({ e }: { e: Earnings }) {
         return (
           <g key={it.date}>
             {isNum(a) && (
-              <rect x={x} width={w} y={Math.min(y(a), y(0))} height={Math.max(1, Math.abs(y(a) - y(0)))} fill={beat === false ? "#ff5252" : "#29d17d"} opacity="0.85">
-                <title>{`${it.date}: Ist ${fmtEps(a)} · Schätzung ${fmtEps(it.epsEstimate)}`}</title>
+              <rect x={x} width={w} y={Math.min(y(a), y(0))} height={Math.max(1, Math.abs(y(a) - y(0)))} fill={beat === false ? PAL.down : PAL.up} opacity="0.85">
+                <title>{`${fmtDate(it.date)}: Ist ${fmtEps(a)} · Schätzung ${fmtEps(it.epsEstimate)}`}</title>
               </rect>
             )}
-            {isNum(it.epsEstimate) && <line x1={x - 3} x2={x + w + 3} y1={y(it.epsEstimate)} y2={y(it.epsEstimate)} stroke="#ffa028" strokeWidth="2" />}
-            <text x={x + w / 2} y={H - 8} fill="#8f8f8f" fontSize="9" textAnchor="middle">
+            {isNum(it.epsEstimate) && <line x1={x - 3} x2={x + w + 3} y1={y(it.epsEstimate)} y2={y(it.epsEstimate)} stroke={PAL.label} strokeWidth="2" />}
+            <text x={x + w / 2} y={H - 8} fill={PAL.muted} fontSize="9" textAnchor="middle">
               {periodLabel(it.date, "quarterly")}
             </text>
           </g>
@@ -551,9 +551,9 @@ export function ERN({ ticker }: ScreenProps) {
               </div>
             </div>
             <div className="legend" style={{ padding: "2px 0 4px" }}>
-              <span><i style={{ background: "#29d17d", height: 8 }} />Ist (über Schätzung)</span>
-              <span><i style={{ background: "#ff5252", height: 8 }} />Ist (unter Schätzung)</span>
-              <span><i style={{ background: "#ffa028" }} />Schätzung</span>
+              <span><i style={{ background: PAL.up, height: 8 }} />Ist (über Schätzung)</span>
+              <span><i style={{ background: PAL.down, height: 8 }} />Ist (unter Schätzung)</span>
+              <span><i style={{ background: PAL.label }} />Schätzung</span>
             </div>
             <EpsChart e={e} />
             <Table
@@ -664,10 +664,10 @@ export function ANR({ ticker }: ScreenProps) {
           const a = c.analyst;
           const buckets = [
             { label: "Starker Kauf", n: a.strongBuy ?? 0, color: PAL.upFill },
-            { label: "Kaufen", n: a.buy ?? 0, color: "#29d17d" },
-            { label: "Halten", n: a.hold ?? 0, color: "#8f8f8f" },
+            { label: "Kaufen", n: a.buy ?? 0, color: PAL.up },
+            { label: "Halten", n: a.hold ?? 0, color: PAL.muted },
             { label: "Verkaufen", n: a.sell ?? 0, color: PAL.downFill },
-            { label: "Starker Verkauf", n: a.strongSell ?? 0, color: "#ff5252" },
+            { label: "Starker Verkauf", n: a.strongSell ?? 0, color: PAL.down },
           ];
           const total = buckets.reduce((s, b) => s + b.n, 0);
           const price = quote?.last ?? null;

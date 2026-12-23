@@ -59,7 +59,7 @@ function chartOption(o: FactorOverview, view: View, months: number): EOption | n
     animation: false,
     grid: { left: 46, right: 12, top: 46, bottom: 22 },
     // alle Linien auf einen Blick (nicht blättern); breitere Symbole, damit Strichelung erkennbar ist
-    legend: { type: "plain", top: 0, textStyle: { color: "#8f8f8f", fontSize: 10 }, itemWidth: 22, itemHeight: 6, itemGap: 8 },
+    legend: { type: "plain", top: 0, textStyle: { color: PAL.muted, fontSize: 10 }, itemWidth: 22, itemHeight: 6, itemGap: 8 },
     tooltip: { ...TOOLTIP, trigger: "axis", valueFormatter: (v: number) => (isNum(v) ? fmt(v, 1) : DASH) },
     xAxis: { type: "time", ...AXIS, axisLabel: { ...AXIS.axisLabel, hideOverlap: true } },
     yAxis: { type: "value", scale: true, ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (v: number) => fmt(v, 0) } },
@@ -107,7 +107,7 @@ function intradayOption(o: FactorOverview, view: View, sets: (Intraday | undefin
     animation: false,
     grid: { left: 46, right: 12, top: 46, bottom: 22 },
     // alle Linien auf einen Blick (nicht blättern); breitere Symbole, damit Strichelung erkennbar ist
-    legend: { type: "plain", top: 0, textStyle: { color: "#8f8f8f", fontSize: 10 }, itemWidth: 22, itemHeight: 6, itemGap: 8 },
+    legend: { type: "plain", top: 0, textStyle: { color: PAL.muted, fontSize: 10 }, itemWidth: 22, itemHeight: 6, itemGap: 8 },
     tooltip: { ...TOOLTIP, trigger: "axis", valueFormatter: (v: number) => (isNum(v) ? fmt(v, 2) : DASH) },
     xAxis: {
       type: "category", data: times.map((t) => lab(t, multiDay)), boundaryGap: false, ...AXIS,

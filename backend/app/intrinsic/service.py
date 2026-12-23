@@ -202,7 +202,7 @@ class IntrinsicService:
                     warn.append(f"Kurs in {q_cur}, Bilanz in {fin_cur}: kein Devisenkurs – Vergleich mit dem Kurs nicht möglich.")
                 else:
                     fx = rate * fx_base
-                    fx_note = f"Kurs von {q_cur} in {fin_cur} umgerechnet (1 {q_cur} = {rate:.4f} {fin_cur})"
+                    fx_note = f"Kurs von {q_cur} in {fin_cur} umgerechnet (1 {q_cur} = {rate:.4f} {fin_cur})".replace(".", ",")
             else:
                 fx = fx_base
                 if fx_base != 1.0:

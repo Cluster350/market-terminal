@@ -36,3 +36,18 @@ describe("Palette", () => {
     expect(textOn("#000000")).toBe("#fff");
   });
 });
+
+// Farben in Ansichten nur über PAL/CSS-Variablen – sonst laufen Kopien auseinander. Erlaubt: dunkle Flächen
+// (Hintergründe, Rahmen), die nichts bedeuten, und der Verlauf der Ampel-Leiste in ECST.
+describe("Farbwerte in Ansichten", () => {
+  const files = import.meta.glob(["../screens/*.tsx", "../components/*.tsx", "../shell/*.tsx"], { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+  const dark = (h: string) => [1, 3, 5].every((i) => parseInt(h.slice(i, i + 2), 16) <= 0x6a);
+  it("keine festen Signal- oder Reihenfarben außerhalb der Palette", () => {
+    expect(Object.keys(files).length).toBeGreaterThan(20);
+    const bad: string[] = [];
+    for (const [file, src] of Object.entries(files)) {
+      for (const m of src.matchAll(/#[0-9a-fA-F]{6}\b/g)) if (!dark(m[0].toLowerCase())) bad.push(`${file}: ${m[0]}`);
+    }
+    expect(bad).toEqual([]);
+  });
+});

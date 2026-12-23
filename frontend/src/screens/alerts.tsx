@@ -148,7 +148,7 @@ export function ALRT(_: ScreenProps) {
         if (a.changePct == null) return "–";
         // Tagesalarme: wie viele Prozentpunkte noch bis zur Schwelle
         const gap = a.direction === "above" ? a.level - a.changePct : a.changePct + a.level;
-        return gap > 0 ? `noch ${fmt(gap, 1)} Pkt.` : "erreicht";
+        return gap > 0 ? `noch ${fmt(gap, 1)} Pp` : "erreicht";
       },
     },
     {

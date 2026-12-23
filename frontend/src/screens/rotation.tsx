@@ -306,7 +306,7 @@ export function rrgOption(r: RotationResult, at: number, len: number, focus: str
           [{ coord: [lo, 100], itemStyle: { color: "rgba(102,184,255,0.10)" } }, { coord: [100, hi] }],
         ],
       },
-      markLine: { silent: true, symbol: "none", lineStyle: { color: "#3a3a3a" }, label: { show: false }, data: [{ xAxis: 100 }, { yAxis: 100 }] },
+      markLine: { silent: true, symbol: "none", lineStyle: { color: PAL.ruleStrong }, label: { show: false }, data: [{ xAxis: 100 }, { yAxis: 100 }] },
     },
   ];
   tails.forEach(({ m, pts }, idx) => {
@@ -326,7 +326,7 @@ export function rrgOption(r: RotationResult, at: number, len: number, focus: str
           symbol: head ? (hd === null ? "circle" : "arrow") : "circle",
           symbolSize: head ? 13 : 4,
           symbolRotate: head && hd !== null ? hd - 90 : 0,
-          label: head ? { show: true, position: "right", formatter: m.label.length > 22 ? `${m.label.slice(0, 20)}…` : m.label, color: dim ? "#5c5c5c" : "#ececec", fontSize: 10 } : undefined,
+          label: head ? { show: true, position: "right", formatter: m.label.length > 22 ? `${m.label.slice(0, 20)}…` : m.label, color: dim ? PAL.dim : PAL.value, fontSize: 10 } : undefined,
         };
       }),
       lineStyle: { color, type: dashed ? "dashed" : "solid", width: focus === m.key ? 2.5 : 1.5, opacity: dim ? 0.18 : 0.9 },
@@ -348,17 +348,17 @@ export function rrgOption(r: RotationResult, at: number, len: number, focus: str
     },
     xAxis: {
       type: "value", min: lo, max: hi, name: "schwächer als der Maßstab  ←  Trend der relativen Stärke  →  stärker", nameLocation: "middle", nameGap: 24,
-      nameTextStyle: { color: "#8f8f8f", fontSize: 10 }, ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (v: number) => fmt(v, 1) },
+      nameTextStyle: { color: PAL.muted, fontSize: 10 }, ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (v: number) => fmt(v, 1) },
     },
     yAxis: {
       type: "value", min: lo, max: hi, name: "Schwung (nimmt zu ↑ / ab ↓)", nameLocation: "middle", nameGap: 38,
-      nameTextStyle: { color: "#8f8f8f", fontSize: 10 }, ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (v: number) => fmt(v, 1) },
+      nameTextStyle: { color: PAL.muted, fontSize: 10 }, ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (v: number) => fmt(v, 1) },
     },
     graphic: [
-      { type: "text", right: 118, top: 26, style: { text: "FÜHREND", fill: "#29d17d", fontSize: 11, fontWeight: "bold", align: "right" } },
+      { type: "text", right: 118, top: 26, style: { text: "FÜHREND", fill: PAL.up, fontSize: 11, fontWeight: "bold", align: "right" } },
       { type: "text", right: 118, bottom: 48, style: { text: "SCHWÄCHER WERDEND", fill: PAL.warn, fontSize: 11, fontWeight: "bold", align: "right" } },
-      { type: "text", left: 60, bottom: 48, style: { text: "NACHZÜGLER", fill: "#ff5252", fontSize: 11, fontWeight: "bold" } },
-      { type: "text", left: 60, top: 26, style: { text: "ERHOLEND", fill: "#66b8ff", fontSize: 11, fontWeight: "bold" } },
+      { type: "text", left: 60, bottom: 48, style: { text: "NACHZÜGLER", fill: PAL.down, fontSize: 11, fontWeight: "bold" } },
+      { type: "text", left: 60, top: 26, style: { text: "ERHOLEND", fill: PAL.link, fontSize: 11, fontWeight: "bold" } },
     ],
     series,
   } as EOption;

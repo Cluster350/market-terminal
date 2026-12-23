@@ -56,14 +56,14 @@ describe("Zahlenformate (de-DE)", () => {
     expect(fmtPct(-0.001, 2, false)).toBe("0,00 %");
     expect(fmtRatio(-0.00001)).toBe("0,0 %");
     expect(fmtInt(-0.2)).toBe("0");
-    expect(fmt(-0.006, 2)).toBe("-0,01");
+    expect(fmt(-0.006, 2)).toBe("−0,01");
   });
 
   it("Vorzeichen, Prozent, Anteile und Basispunkte", () => {
     expect(fmtSigned(1.5)).toBe("+1,50");
     expect(fmtSigned(0)).toBe("0,00");
     expect(fmtPct(2.345)).toBe("+2,35 %");
-    expect(fmtPct(-1.2, 1)).toBe("-1,2 %");
+    expect(fmtPct(-1.2, 1)).toBe("−1,2 %");
     expect(fmtRatio(0.015)).toBe("1,5 %");
     expect(fmtBp(0.05)).toBe("+5 bp");
     expect(fmtBp(-0.004)).toBe("0 bp");
@@ -71,7 +71,7 @@ describe("Zahlenformate (de-DE)", () => {
 
   it("große Beträge kompakt", () => {
     expect(fmtBig(1.234e12)).toBe("1,23 Bio.");
-    expect(fmtBig(-4.5e9)).toBe("-4,50 Mrd.");
+    expect(fmtBig(-4.5e9)).toBe("−4,50 Mrd.");
     expect(fmtBig(7.8e6)).toBe("7,8 Mio.");
     expect(fmtBig(12345)).toBe("12,3 Tsd.");
     expect(fmtBig(999)).toBe("999");
@@ -158,7 +158,7 @@ describe("Runde 3: Rundung und Formate", () => {
   it("EPS unter 1 mit drei Stellen, Dividenden je nach Betrag", () => {
     expect(fmtEps(0.3712)).toBe("0,371");
     expect(fmtEps(2.214)).toBe("2,21");
-    expect(fmtEps(-0.05)).toBe("-0,050");
+    expect(fmtEps(-0.05)).toBe("−0,050");
     expect(fmtPerShare(4.4259)).toBe("4,4259");
     expect(fmtPerShare(0.25)).toBe("0,25");
     expect(fmtPerShare(1.105)).toBe("1,105");

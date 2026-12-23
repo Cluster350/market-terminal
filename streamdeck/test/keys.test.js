@@ -24,7 +24,7 @@ test("Einstellungen werden bereinigt", () => {
 
 test("Drücken: Auftrag ans Terminal", () => {
   assert.deepEqual(remoteFor({ art: "kurs", ticker: "GDAXI.INDX" }), { command: "GDAXI.INDX GP" });
-  assert.deepEqual(remoteFor({ art: "stimmung", region: "eu" }), { command: "STIM" });
+  assert.deepEqual(remoteFor({ art: "stimmung", region: "eu" }), { command: "STIM EU" });
   assert.deepEqual(remoteFor({ art: "seite", page: "macro" }), { page: "macro" });
   assert.deepEqual(remoteFor({ art: "max" }), { maximize: true });
   assert.deepEqual(remoteFor({ art: "befehl", command: "SAIS" }), { command: "SAIS" });

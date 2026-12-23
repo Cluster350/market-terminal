@@ -270,7 +270,8 @@ async def _depot(t: Terminal, a: dict) -> dict:
             "effektive_anzahl_positionen": _r(r.effective_n, 1), "anteil_top5_prozent": _r(r.top5_weight),
         },
         "positionen": [
-            {"ticker": x.ticker, "name": x.name, "gewicht_prozent": _r(x.weight), "tag_prozent": _r(x.change_pct),
+            {"ticker": x.ticker, "name": x.name, "gewicht_prozent": _r(x.weight), "tag_prozent_handelswaehrung": _r(x.change_pct),
+             "ergebnis_heute": _r(x.day_pnl),
              "ergebnis_seit_kauf_prozent": _r(x.pnl_pct_base), "risikoanteil_prozent": _r(x.risk_share), "sektor": x.sector}
             for x in rows[:15]
         ],

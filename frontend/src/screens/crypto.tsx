@@ -44,7 +44,7 @@ function crossOption(o: CryptoOverview, months: number): EOption | null {
   return {
     animation: false,
     grid: { left: 46, right: 12, top: 26, bottom: 22 },
-    legend: { top: 0, textStyle: { color: "#8f8f8f", fontSize: 10 }, itemHeight: 6 },
+    legend: { top: 0, textStyle: { color: PAL.muted, fontSize: 10 }, itemHeight: 6 },
     tooltip: { ...TOOLTIP, trigger: "axis", valueFormatter: (v: number) => (isNum(v) ? fmt(v, 1) : DASH) },
     xAxis: { type: "time", ...AXIS, axisLabel: { ...AXIS.axisLabel, hideOverlap: true } },
     yAxis: { type: log ? "log" : "value", scale: true, ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (v: number) => fmt(v, 0) } },
@@ -68,7 +68,7 @@ function intradayCrossOption(o: CryptoOverview, sets: (Intraday | undefined)[], 
   return {
     animation: false,
     grid: { left: 46, right: 12, top: 26, bottom: 22 },
-    legend: { top: 0, textStyle: { color: "#8f8f8f", fontSize: 10 }, itemHeight: 6 },
+    legend: { top: 0, textStyle: { color: PAL.muted, fontSize: 10 }, itemHeight: 6 },
     tooltip: { ...TOOLTIP, trigger: "axis", valueFormatter: (v: number) => (isNum(v) ? fmt(v, 2) : DASH) },
     xAxis: { type: "time", ...AXIS, axisLabel: { ...AXIS.axisLabel, hideOverlap: true } },
     yAxis: { type: "value", scale: true, ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (v: number) => fmt(v, 1) } },
@@ -91,7 +91,7 @@ function corrOption(o: CryptoOverview, months: number): EOption | null {
   return {
     animation: false,
     grid: { left: 36, right: 12, top: 26, bottom: 22 },
-    legend: { top: 0, textStyle: { color: "#8f8f8f", fontSize: 10 }, itemHeight: 6 },
+    legend: { top: 0, textStyle: { color: PAL.muted, fontSize: 10 }, itemHeight: 6 },
     tooltip: { ...TOOLTIP, trigger: "axis", valueFormatter: (v: number) => (isNum(v) ? fmt(v, 2) : DASH) },
     xAxis: { type: "time", ...AXIS, axisLabel: { ...AXIS.axisLabel, hideOverlap: true } },
     yAxis: { type: "value", min: -1, max: 1, splitNumber: 4, ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (v: number) => fmt(v, 1) } },

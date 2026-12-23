@@ -141,42 +141,9 @@ export function volumeProfile(candles: Candle[], opts: { rows?: number; step?: n
 
 // --- Sitzungen und Haupthandelszeit ------------------------------------------------------
 
-interface SessionHours {
-  tz: string;
-  open: number; // Minuten nach Mitternacht (Ortszeit der Börse)
-  close: number;
-}
-
-const HOURS: Record<string, SessionHours> = {
-  US: { tz: "America/New_York", open: 570, close: 960 },
-  XETRA: { tz: "Europe/Berlin", open: 540, close: 1050 },
-  F: { tz: "Europe/Berlin", open: 480, close: 1320 },
-  LSE: { tz: "Europe/London", open: 480, close: 990 },
-  PA: { tz: "Europe/Paris", open: 540, close: 1050 },
-  AS: { tz: "Europe/Amsterdam", open: 540, close: 1050 },
-  BR: { tz: "Europe/Brussels", open: 540, close: 1050 },
-  MI: { tz: "Europe/Rome", open: 540, close: 1050 },
-  MC: { tz: "Europe/Madrid", open: 540, close: 1050 },
-  SW: { tz: "Europe/Zurich", open: 540, close: 1050 },
-  TSE: { tz: "Asia/Tokyo", open: 540, close: 930 },
-  HK: { tz: "Asia/Hong_Kong", open: 570, close: 960 },
-  TO: { tz: "America/Toronto", open: 570, close: 960 },
-  AU: { tz: "Australia/Sydney", open: 600, close: 960 },
-};
-
-const INDEX_EXCHANGE: Record<string, string> = {
-  GSPC: "US", NDX: "US", DJI: "US", RUT: "US", IXIC: "US", VIX: "US", GDAXI: "XETRA", MDAXI: "XETRA",
-  STOXX50E: "PA", FCHI: "PA", FTSE: "LSE", SSMI: "SW", N225: "TSE", HSI: "HK", GSPTSE: "TO", AXJO: "AU",
-};
-
-/** Handelszeit der Börse (null: rund um die Uhr oder unbekannt). */
-export function sessionHours(ticker: string): SessionHours | null {
-  const dot = ticker.lastIndexOf(".");
-  const code = ticker.slice(0, dot);
-  const exch = ticker.slice(dot + 1);
-  if (exch === "INDX") return HOURS[INDEX_EXCHANGE[code] ?? ""] ?? null;
-  return HOURS[exch] ?? null;
-}
+// Handelszeiten: eine Tabelle für das ganze Terminal (lib/session.ts)
+import { sessionHours } from "./session";
+export { sessionHours };
 
 /** Devisen und Krypto handeln rund um die Uhr: Sitzung = Kalendertag (UTC). */
 export const isAllDay = (ticker: string) => /\.(FOREX|CC)$/.test(ticker);

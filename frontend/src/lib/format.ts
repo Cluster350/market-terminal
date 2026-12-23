@@ -1,16 +1,23 @@
 // Zahlen- und Datumsformate (deutsche Schreibweise, feste Nachkommastellen).
 
-const cache = new Map<string, Intl.NumberFormat>();
+interface Fmt {
+  format: (x: number) => string;
+}
+const cache = new Map<string, Fmt>();
 
-function nf(min: number, max: number, sign = false): Intl.NumberFormat {
+/** Ein Minuszeichen für das ganze Terminal: „−“ (U+2212, so breit wie „+“), auf null Gerundetes ohne Vorzeichen. */
+export const MINUS = "−";
+
+function nf(min: number, max: number, sign = false): Fmt {
   const key = `${min}|${max}|${sign}`;
   let f = cache.get(key);
   if (!f) {
-    f = new Intl.NumberFormat("de-DE", {
+    const intl = new Intl.NumberFormat("de-DE", {
       minimumFractionDigits: min,
       maximumFractionDigits: max,
       signDisplay: sign ? "exceptZero" : "auto",
     });
+    f = { format: (x: number) => intl.format(x).replace("-", MINUS) };
     cache.set(key, f);
   }
   return f;
@@ -239,9 +246,10 @@ export function isEquity(t: string | null | undefined): boolean {
   return !!t && !/\.(INDX|FOREX|CC|GBOND|COMM)$/.test(t);
 }
 
-const SECTOR_DE: Record<string, string> = {
+// Gleiche Tabelle wie backend/app/sectors.py (ein Test vergleicht beide)
+export const SECTOR_DE: Record<string, string> = {
   Technology: "Technologie", Healthcare: "Gesundheit", "Financial Services": "Finanzen",
-  "Consumer Cyclical": "Zykl. Konsum", "Consumer Defensive": "Basiskonsum", Energy: "Energie",
+  "Consumer Cyclical": "Zyklischer Konsum", "Consumer Defensive": "Basiskonsum", Energy: "Energie",
   Utilities: "Versorger", Industrials: "Industrie", "Communication Services": "Kommunikation",
   "Basic Materials": "Grundstoffe", "Real Estate": "Immobilien",
 };

@@ -2,6 +2,7 @@
 // Anleihemarkt eingepreiste künftige Zinsen. Alles berechnet aus Kassakursen und Zinskurven.
 
 import { lazy, Suspense, useEffect } from "react";
+import { PAL } from "../theme/palette";
 import type { EOption } from "../components/EChart";
 import { Empty, ErrorState, Loading, Seg } from "../components/ui";
 import { explain } from "../lib/glossary";
@@ -26,8 +27,8 @@ const EChart = lazy(() => import("../components/EChart"));
 const VIEWS = ["fx", "hedge", "rates"] as const;
 const COUNTRY_NAME: Record<string, string> = { US: "USA", DE: "Deutschland", UK: "Großbritannien", FR: "Frankreich", IT: "Italien", JP: "Japan" };
 
-const AXIS = { axisLine: { lineStyle: { color: "#3a3a3a" } }, axisLabel: { color: "#8f8f8f", fontSize: 10 }, splitLine: { lineStyle: { color: "#171717" } } };
-const TIP = { backgroundColor: "#111", borderColor: "#3a3a3a", textStyle: { color: "#ececec", fontSize: 11 } };
+const AXIS = { axisLine: { lineStyle: { color: PAL.ruleStrong } }, axisLabel: { color: PAL.muted, fontSize: 10 }, splitLine: { lineStyle: { color: PAL.grid } } };
+const TIP = { backgroundColor: "#111", borderColor: PAL.ruleStrong, textStyle: { color: PAL.value, fontSize: 11 } };
 
 const pctOrDash = (x: number | null | undefined, d = 2) => (x === null || x === undefined ? "–" : `${fmt(x, d)} %`);
 const signedPct = (x: number | null | undefined, d = 2) => fmtPct(x, d);
@@ -96,7 +97,7 @@ function FxView({ ticker }: { ticker: string | null }) {
                 <th className="num">Zins {d.quote}</th>
                 <th className="num">Terminkurs</th>
                 <th className="num" title={explain("Swap-Punkte")}>Swap-Punkte</th>
-                <th className="num" title="Auf- (+) oder Abschlag (−) der Basiswährung pro Jahr">{d.base} p. a.</th>
+                <th className="num" title="Auf- (+) oder Abschlag (−) der ersten Währung des Paars ({d.base}) pro Jahr">{d.base} p. a.</th>
               </tr>
             </thead>
             <tbody>
@@ -127,9 +128,9 @@ function FxView({ ticker }: { ticker: string | null }) {
                   },
                 },
                 // Zeitachse in Jahren: 1 Woche ist nicht mehr so breit wie 18 Monate bis 2 Jahre
-                xAxis: { type: "value", name: "Jahre", nameTextStyle: { color: "#8f8f8f", fontSize: 10 }, min: 0, ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (v: number) => fmt(v, v % 1 ? 1 : 0) } },
+                xAxis: { type: "value", name: "Jahre", nameTextStyle: { color: PAL.muted, fontSize: 10 }, min: 0, ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (v: number) => fmt(v, v % 1 ? 1 : 0) } },
                 yAxis: { type: "value", scale: true, ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (v: number) => fmt(v, digits - 1) } },
-                series: [{ type: "line", data: [[0, d.spot], ...d.rows.map((r) => [r.years, r.outright])], symbolSize: 5, lineStyle: { color: "#ffa028", width: 1.6 }, itemStyle: { color: "#ffa028" } }],
+                series: [{ type: "line", data: [[0, d.spot], ...d.rows.map((r) => [r.years, r.outright])], symbolSize: 5, lineStyle: { color: PAL.label, width: 1.6 }, itemStyle: { color: PAL.label } }],
               }}
             />
             <div className="small muted" style={{ fontFamily: "var(--sans)", lineHeight: 1.45, padding: "4px 2px" }}>
@@ -157,7 +158,7 @@ function HedgeView() {
   return (
     <>
       <div className="toolbar">
-        <Seg label="Heimatwährung" value={home} options={HOME_CURRENCIES.map((c) => ({ value: c, label: c }))} onChange={setHome} />
+        <Seg label="Basiswährung" value={home} options={HOME_CURRENCIES.map((c) => ({ value: c, label: c }))} onChange={setHome} />
         {d && <span className="small muted">Zins {home} 3M {pctOrDash(d.homeRate3m)}</span>}
       </div>
       {q.isPending ? (
@@ -200,7 +201,7 @@ function HedgeView() {
           {d.missing.length > 0 && <div className="small muted">Ohne Zinsdaten: {d.missing.join(", ")}</div>}
           <p className="small muted" style={{ fontFamily: "var(--sans)", fontSize: 13, lineHeight: 1.5, maxWidth: "90ch" }}>
             Wer Anlagen in einer Fremdwährung hält und das Währungsrisiko per Devisentermingeschäft absichert, bekommt (+) oder zahlt (−) ungefähr die
-            Zinsdifferenz: Zins der Heimatwährung minus Zins der Fremdwährung. Beispiel: Ein Euro-Anleger mit US-Aktien zahlt bei höheren Dollar-Zinsen
+            Zinsdifferenz: Zins der Basiswährung (Ihre Depotwährung) minus Zins der Fremdwährung. Beispiel: Ein Euro-Anleger mit US-Aktien zahlt bei höheren Dollar-Zinsen
             für die Absicherung; bei Franken- oder Yen-Anlagen bringt sie dagegen Ertrag.
           </p>
         </div>
@@ -247,14 +248,14 @@ function RatesView() {
                 height={220}
                 option={{
                   grid: { left: 42, right: 12, top: 26, bottom: 26 },
-                  legend: { top: 0, right: 6, textStyle: { color: "#8f8f8f", fontSize: 10 }, itemHeight: 2 },
+                  legend: { top: 0, right: 6, textStyle: { color: PAL.muted, fontSize: 10 }, itemHeight: 2 },
                   tooltip: { ...TIP, trigger: "axis", valueFormatter: (v: number) => `${fmt(v, 3)} %` },
-                  xAxis: { type: "value", name: "Jahre", nameTextStyle: { color: "#8f8f8f", fontSize: 10 }, ...AXIS, min: 0 },
+                  xAxis: { type: "value", name: "Jahre", nameTextStyle: { color: PAL.muted, fontSize: 10 }, ...AXIS, min: 0 },
                   yAxis: { type: "value", scale: true, ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (v: number) => `${fmt(v, 2)} %` } },
                   series: [
-                    { name: "Rendite heute", type: "line", data: d.spot.map((p) => [p.years, p.rate]), symbolSize: 4, lineStyle: { color: "#66b8ff", width: 1.4 }, itemStyle: { color: "#66b8ff" } },
+                    { name: "Rendite heute", type: "line", data: d.spot.map((p) => [p.years, p.rate]), symbolSize: 4, lineStyle: { color: PAL.link, width: 1.4 }, itemStyle: { color: PAL.link } },
                     {
-                      name: "Forward 1 J.", type: "line", step: "end", symbol: "none", lineStyle: { color: "#ffa028", width: 1.6 }, itemStyle: { color: "#ffa028" },
+                      name: "Forward 1 J.", type: "line", step: "end", symbol: "none", lineStyle: { color: PAL.label, width: 1.6 }, itemStyle: { color: PAL.label },
                       // letzte Stufe bis zum Ende ihres Jahres zeichnen (sonst nur ein senkrechter Strich)
                       data: (() => {
                         const pts = d.forwards.filter((f) => f.rate !== null).map((f) => [f.start, f.rate!]);

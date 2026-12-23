@@ -25,8 +25,8 @@ from .models import Model
 log = logging.getLogger("terminal.deck")
 
 PAGES = ("equity", "macro", "screener", "news", "depot")
-# Befehle wie in der Befehlszeile: Buchstaben, Ziffern, Leerzeichen und die Zeichen von Tickern (.-^=&/:)
-COMMAND_RE = re.compile(r"^[0-9A-Za-zÄÖÜäöüß .\-^=&/:]{1,80}$")
+# Befehle wie in der Befehlszeile: Buchstaben, Ziffern, Leerzeichen und die Zeichen von Tickern (._-^=&/:)
+COMMAND_RE = re.compile(r"^[0-9A-Za-zÄÖÜäöüß ._\-^=&/:]{1,80}$")
 URGENT_HOURS = 3
 DEPOT_SECONDS = 60
 STIM_SECONDS = 600

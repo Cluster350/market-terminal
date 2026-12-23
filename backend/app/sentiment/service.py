@@ -66,13 +66,13 @@ class Comp:
 COMPS = [
     Comp("vix", "VIX", "num", True, us_only=True,
          explain="Erwartete Schwankung des S&P 500 für die nächsten 30 Tage aus Optionspreisen. Hoch = Angst."),
-    Comp("vola", "ø Volatilität", "pct", True,
+    Comp("vola", "ø Schwankung", "pct", True,
          explain="Durchschnittliche Tagesschwankung der Firmen der Region über die letzten 20 Tage. Hoch = Unruhe."),
     Comp("breite", "Marktbreite", "pct", False,
          explain="Anteil der Firmen, deren Kurs über dem eigenen 200-Tage-Schnitt liegt. Viele = breite Zuversicht."),
     Comp("hochtief", "Hochs/Tiefs", "pp", False,
          explain="Firmen auf 52-Wochen-Hoch minus Firmen auf 52-Wochen-Tief, in % aller Firmen, 10-Tage-Schnitt."),
-    Comp("trust", "Trust", "pct", False,
+    Comp("trust", "Anteil steigend", "pct", False,
          explain="Anteil der Firmen, die am Tag gestiegen sind, als 10-Tage-Schnitt."),
     Comp("haefen", "Sichere Häfen", "pp", False,
          explain="Aktien der Region gegen Staatsanleihen der Region über 20 Tage (Unterschied in Prozentpunkten). "

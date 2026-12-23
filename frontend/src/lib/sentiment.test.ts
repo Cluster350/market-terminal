@@ -54,6 +54,6 @@ describe("Stimmungsterminal", () => {
     for (const w of ["STIM", "STIMMUNG", "ANGST", "GIER", "MOOD", "SENT"]) expect(resolveFn(w)).toBe("STIM");
     expect(explain("Put/Call")).toContain("Näherung");
     expect(explain("Angst & Gier")).toContain("keine Empfehlung");
-    expect(explain("ø Volatilität")).toContain("kein Ersatz für den VIX");
+    expect(explain("ø Schwankung")).toContain("kein Ersatz für den VIX");
   });
 });

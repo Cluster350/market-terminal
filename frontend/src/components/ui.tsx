@@ -18,16 +18,19 @@ export function Loading({ rows = 6 }: { rows?: number }) {
   );
 }
 
+// Was der Nutzer tun kann – je Fehlerart des Servers (backend/app/errors.py)
+const ERROR_HINTS: Record<string, string> = {
+  plan: "Der gebuchte EODHD-Plan deckt diese Daten nicht ab.",
+  budget: "Das Tageslimit an API-Calls ist erreicht – ab Mitternacht (UTC) geht es weiter.",
+  auth: "API-Key in der .env-Datei prüfen.",
+  rate_limited: "Zu viele Anfragen in kurzer Zeit – in einer Minute erneut versuchen.",
+  upstream: "Die Datenquelle antwortet gerade nicht – gleich erneut versuchen.",
+  validation: "Eingabe prüfen.",
+};
+
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const e = error instanceof ApiError ? error : null;
-  const hint =
-    e?.code === "plan"
-      ? "Der gebuchte EODHD-Plan deckt diese Daten nicht ab."
-      : e?.code === "budget"
-        ? "Das Tageslimit an API-Calls ist erreicht."
-        : e?.code === "auth"
-          ? "API-Key in der .env-Datei prüfen."
-          : null;
+  const hint = e?.code ? ERROR_HINTS[e.code] ?? null : null;
   return (
     <div className="state err" role="alert">
       <span className="msg">{e?.message || (error as Error)?.message || "Unbekannter Fehler"}</span>
@@ -48,7 +51,8 @@ export function Empty({ children }: { children: ReactNode }) {
 /** Rendert Lade-, Fehler- oder Datenzustand einer Query. */
 export function Q<T>({ q, children, rows }: { q: UseQueryResult<T>; children: (data: T) => ReactNode; rows?: number }) {
   if (q.isPending) return <Loading rows={rows} />;
-  if (q.isError) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
+  // Fehler beim Nachladen im Hintergrund: die bisherigen Daten stehen lassen (Hinweis kommt über die Statuszeile)
+  if (q.isError && q.data === undefined) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
   return <>{children(q.data as T)}</>;
 }
 

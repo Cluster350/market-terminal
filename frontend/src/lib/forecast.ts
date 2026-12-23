@@ -135,7 +135,7 @@ export const isFeatureList = (x: unknown): x is string[] => Array.isArray(x) && 
 export function gainText(gain: number | null | undefined): string {
   if (gain === null || gain === undefined) return "–";
   const pct = Math.round(gain * 100);
-  return `${pct > 0 ? "+" : pct < 0 ? "−" : "±"}${Math.abs(pct)} %`;
+  return `${pct > 0 ? "+" : pct < 0 ? "−" : ""}${Math.abs(pct)} %`;
 }
 
 /** Beschriftung einer gewählten Einflussgröße; Reihen eines anderen Landes (nach einem Länderwechsel) mit Länderkürzel. */

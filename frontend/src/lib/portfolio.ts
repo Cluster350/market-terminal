@@ -160,7 +160,7 @@ export function mergePosition(positions: Position[], add: Position): { positions
  * ``dotDecimal``: der Punkt ist sicher das Dezimalzeichen (kommagetrennte CSV) – „150.125“ bleibt dann 150,125.
  */
 export function parseNumber(raw: string, dotDecimal = false): number | null {
-  let s = raw.trim().replace(/\s|€|\$|£|%/g, "");
+  let s = raw.trim().replace(/\s|€|\$|£|%/g, "").replace(/−/g, "-");
   if (!s) return null;
   const comma = s.lastIndexOf(",");
   const dot = s.lastIndexOf(".");

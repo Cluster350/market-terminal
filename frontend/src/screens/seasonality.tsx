@@ -27,7 +27,7 @@ function pathOption(s: Seasonality): EOption {
   return {
     animation: false,
     grid: { left: 46, right: 46, top: 26, bottom: 22 },
-    legend: { top: 0, textStyle: { color: "#8f8f8f", fontSize: 10 }, itemHeight: 6 },
+    legend: { top: 0, textStyle: { color: PAL.muted, fontSize: 10 }, itemHeight: 6 },
     tooltip: {
       ...TOOLTIP,
       trigger: "axis",

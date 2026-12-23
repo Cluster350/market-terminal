@@ -1,6 +1,7 @@
 // Fächerdiagramm einer Prognose mit Urteil des Rückblick-Tests (gemeinsam für ECST, ECO und OMON).
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { PAL } from "../theme/palette";
 import type { UseQueryResult } from "@tanstack/react-query";
 import EChart, { AXIS, TOOLTIP, type EOption } from "./EChart";
 import { Empty, ErrorState, Loading } from "./ui";
@@ -27,7 +28,7 @@ import {
   type ForecastResult,
 } from "../lib/forecast";
 
-const AMBER = "#ffa028";
+const AMBER = PAL.label;
 
 export function fanOption(r: ForecastResult, maxHist = 36): EOption {
   const d = fanData(r, maxHist);
@@ -41,21 +42,21 @@ export function fanOption(r: ForecastResult, maxHist = 36): EOption {
     { name: "50-%-Band", type: "line", stack: "b50", stackStrategy: "all", data: d.band50, ...hidden, areaStyle: { color: "rgba(255,160,40,0.28)" } },
     {
       name: "Ist", type: "line", data: d.hist, symbol: "circle", symbolSize: 3, showSymbol: d.categories.length < 40,
-      lineStyle: { color: "#d8d8d8", width: 1.5 }, itemStyle: { color: "#d8d8d8" },
-      markLine: { silent: true, symbol: "none", lineStyle: { color: "#5c5c5c", type: "dotted" }, label: { show: false }, data: [{ xAxis: d.splitIndex - 1 }] },
+      lineStyle: { color: PAL.c3, width: 1.5 }, itemStyle: { color: PAL.c3 },
+      markLine: { silent: true, symbol: "none", lineStyle: { color: PAL.dim, type: "dotted" }, label: { show: false }, data: [{ xAxis: d.splitIndex - 1 }] },
     },
     { name: "Prognose (Median)", type: "line", data: d.median, symbol: "circle", symbolSize: 4, lineStyle: { color: AMBER, width: 1.5, type: "dashed" }, itemStyle: { color: AMBER } },
   ];
   if (d.baseline) {
     series.push({
       name: "ohne Einflussgrößen", type: "line", data: d.baseline, symbol: "none", silent: true,
-      lineStyle: { color: "#c8c8c8", width: 1.5, type: "dotted" }, itemStyle: { color: "#8f8f8f" },
+      lineStyle: { color: PAL.c3, width: 1.5, type: "dotted" }, itemStyle: { color: PAL.muted },
     });
   }
   if (d.consensus) {
     series.push({
       name: "Konsens", type: "line", data: d.consensus, symbol: "diamond", symbolSize: 6, lineStyle: { opacity: 0 },
-      itemStyle: { color: "#6fa8ff" }, connectNulls: false,
+      itemStyle: { color: PAL.link }, connectNulls: false,
     });
   }
   return {

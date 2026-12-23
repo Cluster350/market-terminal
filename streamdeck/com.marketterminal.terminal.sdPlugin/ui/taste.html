@@ -55,7 +55,7 @@
 
   <hr />
   <div class="row"><label for="url">Terminal</label><input id="url" placeholder="http://127.0.0.1:8000" /></div>
-  <div class="hint">Adresse des Terminals auf diesem Rechner (gilt für alle Tasten). Nur ändern, wenn der Port in der .env nicht 8000 ist.</div>
+  <div class="hint">Adresse des Terminals auf diesem Rechner (gilt für alle Tasten). Standard http://127.0.0.1:8000 – nur ändern, wenn das Terminal unter einer anderen Adresse läuft (start.sh mit PORT=…).</div>
 
 <script>
   // Einstellungsseite (Property Inspector) einer Terminal-Taste – ohne fremde Bibliotheken.
@@ -89,7 +89,8 @@
   }
   function save() {
     const art = $("art").value;
-    const s = { art };
+    // Felder, die hier nicht einstellbar sind (z. B. die zweite Zeile „MORGEN“ der Briefing-Taste), bleiben erhalten
+    const s = settings && settings.art === art ? { ...settings, art } : { art };
     if (art === "kurs") { s.ticker = $("ticker").value.trim().toUpperCase(); s.label = $("label").value.trim(); }
     if (art === "stimmung") s.region = $("region").value;
     if (art === "seite") s.page = $("page").value;

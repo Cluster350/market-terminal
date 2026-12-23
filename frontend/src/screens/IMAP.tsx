@@ -1,6 +1,7 @@
 // IMAP – Markt-Heatmap (eigenes Modul, damit ECharts erst bei Bedarf geladen wird).
 
 import { useMemo, useState } from "react";
+import { PAL } from "../theme/palette";
 import EChart, { TOOLTIP, type EOption } from "../components/EChart";
 import { Empty, Q, Seg } from "../components/ui";
 import { displayTicker, sectorDe, escapeHtml, fmtBig, fmtPct, isNum } from "../lib/format";
@@ -93,7 +94,7 @@ export default function IMAP(_: ScreenProps) {
           height: "100%",
           top: 0,
           left: 0,
-          upperLabel: { show: true, height: 16, color: "#ffa028", fontSize: 10, backgroundColor: "#111" },
+          upperLabel: { show: true, height: 16, color: PAL.label, fontSize: 10, backgroundColor: "#111" },
           label: { show: true, color: "#fff", fontSize: 10, lineHeight: 13, rich: { b: { fontWeight: "bold", fontSize: 11 } } },
           itemStyle: { borderColor: "#000", borderWidth: 1, gapWidth: 1 },
           levels: [

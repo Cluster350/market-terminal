@@ -9,6 +9,9 @@ describe("Handelszeiten", () => {
     expect(sessionOpen("BTC-USD.CC", Date.parse("2026-12-19T10:00:00Z"))).toBe(true);
     expect(sessionOpen("EURUSD.FOREX", Date.parse("2026-12-19T10:00:00Z"))).toBe(false);
     expect(sessionOpen("EURUSD.FOREX", Date.parse("2026-12-22T01:00:00Z"))).toBe(true);
-    expect(sessionOpen("GDAXI.INDX")).toBeNull();
+    expect(sessionOpen("GDAXI.INDX", Date.parse("2026-12-21T10:00:00Z"))).toBe(true); // Index wie seine Börse
+    expect(sessionOpen("GDAXI.INDX", Date.parse("2026-12-19T10:00:00Z"))).toBe(false);
+    expect(sessionOpen("TNX.INDX")).toBeNull();
+    expect(sessionOpen("ABC.XYZ")).toBeNull();
   });
 });

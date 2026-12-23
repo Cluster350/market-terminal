@@ -2,6 +2,7 @@
 // Analystenschätzungen für dieses und nächstes Jahr, mit der Richtung der Schätzungen.
 
 import { useMemo, useState } from "react";
+import { PAL } from "../theme/palette";
 import { useQueryClient } from "@tanstack/react-query";
 import EChart, { AXIS, TOOLTIP, type EOption } from "../components/EChart";
 import { Empty, ErrorState, Loading, Seg, TickerLink } from "../components/ui";
@@ -178,7 +179,7 @@ function ValTable({ o, by, selected, onSelect }: { o: ValOverview; by: Grouping;
           <th className="num" title="Übliches KGV: Median der Monatswerte der letzten zehn Jahre">Median 10 J.</th>
           <th title="Lage des heutigen KGV in der Spanne der letzten zehn Jahre: links günstig, rechts teuer">Lage</th>
           <th className="num" title={`Fair Value = übliches KGV (Median) × Gewinnschätzung ${o.estYears[o.estYears.length - 1]}. Plus: Kurs liegt darunter (Luft nach oben), minus: darüber`}>Fair Value</th>
-          <th className="num" title="Veränderung des KGV in zwölf Monaten (Punkte)">12 M</th>
+          <th className="num" title="Veränderung des KGV in zwölf Monaten (Punkte)">1J</th>
           <th className="num" title="Erwartetes Gewinnwachstum nächstes Jahr gegenüber diesem">Gewinn+</th>
           <th className="num" title="Wie sich der Analystenkonsens für das nächste Jahr in 90 Tagen verändert hat">Schätzung 90 T</th>
           <th className="num" title="Anhebungen / Senkungen der Schätzungen in 30 Tagen (Zahl der Analysten-Änderungen)">↑ / ↓ 30 T</th>
@@ -264,8 +265,8 @@ function ValMap({ o, onSelect }: { o: ValOverview; onSelect: (key: string) => vo
         ...TOOLTIP,
         formatter: (p: { data: { row: ValRow } }) => valMapTip(p.data.row),
       },
-      xAxis: { type: "value", min: 0, max: 100, name: "günstiger als üblich  ←  Lage in der 10-Jahres-Spanne  →  teurer als üblich", nameLocation: "middle", nameGap: 24, ...AXIS, nameTextStyle: { color: "#8f8f8f", fontSize: 10 } },
-      yAxis: { type: "value", min: -maxRev, max: maxRev, name: "Schätzungen fürs nächste Jahr, 90 Tage (%)", nameLocation: "middle", nameGap: 40, nameTextStyle: { color: "#8f8f8f", fontSize: 10 }, ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (v: number) => `${fmt(v, 0)}` } },
+      xAxis: { type: "value", min: 0, max: 100, name: "günstiger als üblich  ←  Lage in der 10-Jahres-Spanne  →  teurer als üblich", nameLocation: "middle", nameGap: 24, ...AXIS, nameTextStyle: { color: PAL.muted, fontSize: 10 } },
+      yAxis: { type: "value", min: -maxRev, max: maxRev, name: "Schätzungen fürs nächste Jahr, 90 Tage (%)", nameLocation: "middle", nameGap: 40, nameTextStyle: { color: PAL.muted, fontSize: 10 }, ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (v: number) => `${fmt(v, 0)}` } },
       series: [
         {
           type: "scatter",
@@ -273,20 +274,20 @@ function ValMap({ o, onSelect }: { o: ValOverview; onSelect: (key: string) => vo
           data: pts.map((r) => ({
             value: [r.position! * 100, r.rev90! * 100],
             row: r,
-            itemStyle: { color: r.rev90! >= 0 ? (r.position! < 0.5 ? "#29d17d" : "#ffa028") : r.position! < 0.5 ? "#66b8ff" : "#ff5252" },
+            itemStyle: { color: r.rev90! >= 0 ? (r.position! < 0.5 ? PAL.up : PAL.label) : r.position! < 0.5 ? PAL.link : PAL.down },
           })),
-          label: { show: true, position: "right", color: "#ececec", fontSize: 10, formatter: (p: { data: { row: ValRow } }) => p.data.row.label },
+          label: { show: true, position: "right", color: PAL.value, fontSize: 10, formatter: (p: { data: { row: ValRow } }) => p.data.row.label },
           markLine: {
-            silent: true, symbol: "none", lineStyle: { color: "#3a3a3a", type: "dashed" }, label: { show: false },
+            silent: true, symbol: "none", lineStyle: { color: PAL.ruleStrong, type: "dashed" }, label: { show: false },
             data: [{ xAxis: 50 }, { yAxis: 0 }],
           },
         },
       ],
       graphic: [
-        { type: "text", left: 70, top: 30, style: { text: "günstig · Schätzungen ↑  (Erholungskandidat)", fill: "#29d17d", fontSize: 10 } },
-        { type: "text", right: 118, top: 30, style: { text: "teuer · Schätzungen ↑  (eingepreist)", fill: "#ffa028", fontSize: 10, align: "right" } },
-        { type: "text", left: 70, bottom: 48, style: { text: "günstig · Schätzungen ↓  (billig aus gutem Grund?)", fill: "#66b8ff", fontSize: 10 } },
-        { type: "text", right: 118, bottom: 48, style: { text: "teuer · Schätzungen ↓  (Vorsicht)", fill: "#ff5252", fontSize: 10, align: "right" } },
+        { type: "text", left: 70, top: 30, style: { text: "günstig · Schätzungen ↑  (Erholungskandidat)", fill: PAL.up, fontSize: 10 } },
+        { type: "text", right: 118, top: 30, style: { text: "teuer · Schätzungen ↑  (eingepreist)", fill: PAL.label, fontSize: 10, align: "right" } },
+        { type: "text", left: 70, bottom: 48, style: { text: "günstig · Schätzungen ↓  (billig aus gutem Grund?)", fill: PAL.link, fontSize: 10 } },
+        { type: "text", right: 118, bottom: 48, style: { text: "teuer · Schätzungen ↓  (Vorsicht)", fill: PAL.down, fontSize: 10, align: "right" } },
       ],
     } as EOption;
   }, [o]);
@@ -309,8 +310,8 @@ function detailOption(d: ValDetail): EOption {
     yAxis: { type: "value", scale: true, splitNumber: 3, ...AXIS },
     series: [
       {
-        name: "KGV (letzte 12 Monate)", type: "line", data: monthly, symbol: "none", lineStyle: { color: "#d8d8d8", width: 1.5 },
-        markLine: isNum(r.median ?? r.avg) ? { silent: true, symbol: "none", lineStyle: { color: "#ffa028", type: "dashed", opacity: 0.8 }, label: { color: "#ffa028", fontSize: 10, position: "insideStartTop", formatter: `Median ${fmtPe(r.median ?? r.avg)}` }, data: [{ yAxis: r.median ?? r.avg }] } : undefined,
+        name: "KGV (letzte 12 Monate)", type: "line", data: monthly, symbol: "none", lineStyle: { color: PAL.c3, width: 1.5 },
+        markLine: isNum(r.median ?? r.avg) ? { silent: true, symbol: "none", lineStyle: { color: PAL.label, type: "dashed", opacity: 0.8 }, label: { color: PAL.label, fontSize: 10, position: "insideStartTop", formatter: `Median ${fmtPe(r.median ?? r.avg)}` }, data: [{ yAxis: r.median ?? r.avg }] } : undefined,
         markArea: d.bands
           ? {
               silent: true,
@@ -322,8 +323,8 @@ function detailOption(d: ValDetail): EOption {
           : undefined,
       },
       {
-        name: "Analysten (Kalenderjahr)", type: "scatter", data: est, symbol: "diamond", symbolSize: 9, itemStyle: { color: "#ffa028" },
-        label: { show: true, position: "top", color: "#ffa028", fontSize: 10, formatter: (p: { data: [string, number, string] }) => `${p.data[2]} ${fmtPe(p.data[1])}` },
+        name: "Analysten (Kalenderjahr)", type: "scatter", data: est, symbol: "diamond", symbolSize: 9, itemStyle: { color: PAL.label },
+        label: { show: true, position: "top", color: PAL.label, fontSize: 10, formatter: (p: { data: [string, number, string] }) => `${p.data[2]} ${fmtPe(p.data[1])}` },
       },
     ],
   } as EOption;
@@ -337,12 +338,12 @@ function priceBandOption(d: ValDetail): EOption | null {
   const look: Record<BandKey, { color: string; type: "solid" | "dashed" | "dotted"; width: number; name: string }> = {
     p10: { color: "rgba(255,160,40,0.45)", type: "dotted", width: 1, name: "KGV 10 %" },
     p25: { color: "rgba(255,160,40,0.75)", type: "dashed", width: 1, name: "KGV 25 %" },
-    p50: { color: "#ffa028", type: "solid", width: 2, name: "Median-KGV" },
+    p50: { color: PAL.label, type: "solid", width: 2, name: "Median-KGV" },
     p75: { color: "rgba(255,160,40,0.75)", type: "dashed", width: 1, name: "KGV 75 %" },
     p90: { color: "rgba(255,160,40,0.45)", type: "dotted", width: 1, name: "KGV 90 %" },
   };
   const series: unknown[] = [
-    { name: "Kursindex (heute = 100)", type: "line", data: pair(b.t, b.level), symbol: "none", lineStyle: { color: "#ececec", width: 1.5 }, z: 5 },
+    { name: "Kursindex (heute = 100)", type: "line", data: pair(b.t, b.level), symbol: "none", lineStyle: { color: PAL.value, width: 1.5 }, z: 5 },
   ];
   for (const k of BAND_KEYS) {
     series.push({ name: `${look[k].name} (${fmtPe(b.pct[k])})`, type: "line", data: pair(b.t, b.lines[k]), symbol: "none", lineStyle: { color: look[k].color, type: look[k].type, width: look[k].width } });
@@ -371,7 +372,7 @@ function forwardOption(d: ValDetail): EOption | null {
     tooltip: { ...TOOLTIP, trigger: "axis", valueFormatter: (v: number) => fmtPe(v) },
     xAxis: { type: "time", ...AXIS, axisLabel: { ...AXIS.axisLabel, hideOverlap: true } },
     yAxis: { type: "value", scale: true, splitNumber: 2, ...AXIS },
-    series: [{ name: `KGV auf ${d.estYears[1]}e`, type: "line", data, symbolSize: 5, lineStyle: { color: "#66b8ff" }, itemStyle: { color: "#66b8ff" } }],
+    series: [{ name: `KGV auf ${d.estYears[1]}e`, type: "line", data, symbolSize: 5, lineStyle: { color: PAL.link }, itemStyle: { color: PAL.link } }],
   } as EOption;
 }
 

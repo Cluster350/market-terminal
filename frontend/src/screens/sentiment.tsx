@@ -7,6 +7,7 @@ import { Empty, ErrorState, Loading, Seg, Spark, useSize } from "../components/u
 import { IS_STATIC } from "../lib/api";
 import { useCsvExport } from "../lib/exporter";
 import { DASH, fmt, fmtDate, isNum } from "../lib/format";
+import { useIntent } from "../lib/intents";
 import { isOneOf, usePersistentState } from "../lib/persist";
 import {
   BACKTEST_WORD,
@@ -42,8 +43,8 @@ const BREADTH_TABS = [
   { value: "pct200", label: "200-Tage-Index", title: "Anteil der Firmen über ihrem 200-Tage-Schnitt (%)" },
   { value: "nhnl", label: "Hochs/Tiefs", title: "52-Wochen-Hochs minus -Tiefs in % der Firmen, 10-Tage-Schnitt" },
   { value: "adl", label: "A/D-Linie", title: "Aufsummiert: steigende minus fallende Firmen je Tag" },
-  { value: "trust", label: "Trust", title: "Anteil steigender Firmen, 10-Tage-Schnitt (%)" },
-  { value: "breadthVol", label: "Breadth", title: "Anteil des Volumens in steigenden Firmen, 10-Tage-Schnitt (%)" },
+  { value: "trust", label: "Anteil steigend", title: "Anteil steigender Firmen, 10-Tage-Schnitt (%)" },
+  { value: "breadthVol", label: "Volumen steigend", title: "Anteil des Volumens in steigenden Firmen, 10-Tage-Schnitt (%)" },
   { value: "trin", label: "TRIN", title: "Arms-Index, 10-Tage-Schnitt: über 1 = Volumen drängt in fallende Werte" },
 ] as const;
 type BreadthKey = (typeof BREADTH_TABS)[number]["value"];
@@ -480,6 +481,10 @@ function Wide({ d, range, breadth, setBreadth }: { d: SentimentResult; range: Ra
 
 export function STIM(_: ScreenProps) {
   const [region, setRegion] = usePersistentState<SentRegion>("stim.region", "us", isOneOf(["us", "eu"] as const));
+  // „STIM US“ / „STIM EU“ (auch von der Stream-Deck-Taste): USA oder Europa
+  useIntent("STIM", (v) => {
+    if (v.country) setRegion(v.country === "US" ? "us" : "eu");
+  });
   const [range, setRange] = usePersistentState<RangeKey>("stim.range", "60", isOneOf(RANGES.map((r) => r.value)));
   const [breadth, setBreadth] = usePersistentState<BreadthKey>("stim.breadth", "adl", isOneOf(BREADTH_TABS.map((t) => t.value)));
   const [ref, size] = useSize<HTMLDivElement>();

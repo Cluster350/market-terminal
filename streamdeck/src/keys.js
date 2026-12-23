@@ -60,7 +60,7 @@ export function remoteFor(s) {
     case "kurs":
       return { command: `${s.ticker} GP` };
     case "stimmung":
-      return { command: "STIM" };
+      return { command: s.region === "eu" ? "STIM EU" : "STIM US" };
     case "news":
       return { command: "TOP" };
     case "alarme":

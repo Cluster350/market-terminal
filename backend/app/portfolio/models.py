@@ -45,7 +45,7 @@ class Position(Model):
         try:
             d = dt.date.fromisoformat(v[:10])
         except ValueError as exc:
-            raise ValueError("Kaufdatum im Format JJJJ-MM-TT") from exc
+            raise ValueError("Kaufdatum ungültig (z. B. 24.11.2026)") from exc
         if d.year < 1950 or d > dt.date.today() + dt.timedelta(days=1):
             raise ValueError("Kaufdatum liegt außerhalb des möglichen Bereichs")
         return d.isoformat()

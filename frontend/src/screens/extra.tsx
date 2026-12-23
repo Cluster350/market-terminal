@@ -17,6 +17,7 @@ import {
   isLiveBar,
   isNum,
   sectorDe,
+  industryDe,
   shiftMonths,
   tone,
 } from "../lib/format";
@@ -162,8 +163,8 @@ const RV_COLS: { key: keyof ScreenRow; label: string; render: (r: ScreenRow) => 
   { key: "divYield", label: "Div. %", render: (r) => fmt(r.divYield, 2), better: "high" },
   { key: "chg1d", label: "1T %", render: (r) => <Change value={r.chg1d} /> },
   { key: "perf1m", label: "1M %", render: (r) => <Change value={r.perf1m} digits={1} /> },
-  { key: "perf12m", label: "12M %", render: (r) => <Change value={r.perf12m} digits={1} /> },
-  { key: "vol1y", label: "Vola %", render: (r) => fmt(r.vol1y, 1), better: "low" },
+  { key: "perf12m", label: "1J %", render: (r) => <Change value={r.perf12m} digits={1} /> },
+  { key: "vol1y", label: "Schwankung %", render: (r) => fmt(r.vol1y, 1), better: "low" },
   { key: "rsi14", label: "RSI", render: (r) => fmt(r.rsi14, 0) },
   { key: "dist52wHigh", label: "52W-H %", render: (r) => <span className={tone(r.dist52wHigh)}>{fmt(r.dist52wHigh, 1)}</span> },
 ];
@@ -186,7 +187,7 @@ export function RV({ ticker }: ScreenProps) {
             <>
               <div className="small muted" style={{ padding: "6px 10px" }}>
                 Vergleichsgruppe: {p.basis === "industry" ? "Branche" : "Sektor"}{" "}
-                <span className="flat">{p.basis === "sector" ? sectorDe(p.group) : p.group ?? DASH}</span> · {p.rows.length} Werte, sortiert nach Marktkapitalisierung
+                <span className="flat">{p.basis === "sector" ? sectorDe(p.group) : industryDe(p.group)}</span> · {p.rows.length} Werte, sortiert nach Marktkapitalisierung
               </div>
               <table className="t">
                 <thead>
@@ -222,7 +223,7 @@ export function RV({ ticker }: ScreenProps) {
                 {[
                   { k: "pe" as const, label: "KGV", hint: "niedriger = günstiger" },
                   { k: "divYield" as const, label: "Dividendenrendite", hint: "" },
-                  { k: "vol1y" as const, label: "Volatilität", hint: "" },
+                  { k: "vol1y" as const, label: "Schwankung", hint: "" },
                 ].map(({ k, label, hint }) => {
                   const v = rel(k);
                   const w = isNum(v) ? Math.min(Math.abs(v), 100) / 2 : 0;
@@ -238,7 +239,7 @@ export function RV({ ticker }: ScreenProps) {
                   );
                 })}
                 <div className="small muted" style={{ paddingTop: 4 }}>
-                  Performance-Abstand 12M: <Change value={isNum(own.perf12m) && isNum(p.median.perf12m) ? own.perf12m - p.median.perf12m : null} digits={1} pct={false} /> Prozentpunkte
+                  Abstand 1J: <Change value={isNum(own.perf12m) && isNum(p.median.perf12m) ? own.perf12m - p.median.perf12m : null} digits={1} pct={false} /> Pp
                 </div>
               </div>
             </>

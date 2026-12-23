@@ -33,7 +33,7 @@ Gibt es den Ordner schon: dort `git pull` ausführen. Vorher das laufende Termin
 **Prüfen, ob der Server läuft:**
 - Rufe http://127.0.0.1:8000/api/status auf. Die Antwort muss JSON sein.
 - Öffne dann http://127.0.0.1:8000 im Browser.
-- Oben rechts steht der Stand, aktuell „2026-12-22 Offene Punkte aus Testrunde 3“.
+- Unten rechts in der Statuszeile steht „Stand …“ (derselbe Text wie in http://127.0.0.1:8000/BUILD-VERSION). Er muss zum neuesten Stand auf GitHub passen (Datei `frontend/public/BUILD-VERSION`).
 
 ## 5. Beenden
 
@@ -42,7 +42,7 @@ Gibt es den Ordner schon: dort `git pull` ausführen. Vorher das laufende Termin
 
 ## 6. Echte Daten (nur wenn ich das möchte)
 
-- Kopiere `.env.example` nach `.env`.
+- **Windows:** Die Datei `.env` legt der erste Start selbst an – nicht überschreiben. **Mac/Linux:** `start.sh` legt sie beim ersten Start ebenfalls aus `.env.example` an.
 - Den EODHD-API-Schlüssel trage ich **selbst** hinter `EODHD_API_KEY=` ein. Bitte mich nie, den Schlüssel in den Chat zu schreiben, und lies ihn nicht aus. `.env` darf nie in Git landen.
 - Danach `werkzeuge\EODHD pruefen.bat` (Windows) ausführen und das Terminal neu starten.
 - **KI (optional):**
@@ -59,7 +59,7 @@ Gibt es den Ordner schon: dort `git pull` ausführen. Vorher das laufende Termin
 | Alt+2 | MAKRO | Weltkarte WMAP, Weltindizes WEI, Zinskurven GC, Stimmung STIM |
 | Alt+3 | SCREENER | Aktien-Screener EQS, Heatmap IMAP, Top-Bewegungen MOST |
 | Alt+4 | NEWS | News TOP, Morgenbriefing BRIEF, KI-Fragen ASK |
-| Alt+5 | DEPOT | Depot PORT, Risiko RISK, Kursalarme ALRT |
+| Alt+5 | DEPOT | Depot PORT, Risiko RISK (Kursalarme ALRT über die Befehlszeile oder als weiteres Fenster) |
 
 **Befehlszeile:** Die Taste `/` springt hinein. Dann tippen und Enter drücken.
 

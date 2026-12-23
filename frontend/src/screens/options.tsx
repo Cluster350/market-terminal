@@ -2,6 +2,7 @@
 // einer US-Aktie. Tagesenddaten; Optionen gibt es bei EODHD nur für US-Werte.
 
 import { lazy, Suspense, useEffect, useMemo, useRef } from "react";
+import { PAL } from "../theme/palette";
 import type { EOption } from "../components/EChart";
 import { Empty, ErrorState, Loading, Seg } from "../components/ui";
 import { explain } from "../lib/glossary";
@@ -18,8 +19,8 @@ const EChart = lazy(() => import("../components/EChart"));
 
 const VIEWS = ["overview", "chain", "vol"] as const;
 const WINDOWS = ["10", "20", "all"] as const;
-const AXIS = { axisLine: { lineStyle: { color: "#3a3a3a" } }, axisLabel: { color: "#8f8f8f", fontSize: 10 }, splitLine: { lineStyle: { color: "#171717" } } };
-const TIP = { backgroundColor: "#111", borderColor: "#3a3a3a", textStyle: { color: "#ececec", fontSize: 11 } };
+const AXIS = { axisLine: { lineStyle: { color: PAL.ruleStrong } }, axisLabel: { color: PAL.muted, fontSize: 10 }, splitLine: { lineStyle: { color: PAL.grid } } };
+const TIP = { backgroundColor: "#111", borderColor: PAL.ruleStrong, textStyle: { color: PAL.value, fontSize: 11 } };
 
 const ivPct = (x: number | null | undefined, d = 1) => (x === null || x === undefined ? "–" : `${fmt(x * 100, d)} %`);
 const ratio = (x: number | null | undefined) => fmt(x, 2);
@@ -125,7 +126,7 @@ function Kpis({ o }: { o: OptionsOverview }) {
       {f && (
         <div className="kpi" title={explain("Skew")}>
           <div className="kpi-l">Skew 25Δ</div>
-          <div className="kpi-v">{f.skew25 === null ? "–" : `${f.skew25 > 0 ? "+" : ""}${fmt(f.skew25, 1)} Pkt.`}</div>
+          <div className="kpi-v">{f.skew25 === null ? "–" : `${f.skew25 > 0 ? "+" : ""}${fmt(f.skew25, 1)} Pp`}</div>
           <div className="kpi-s">Put {ivPct(f.ivPut25)} · Call {ivPct(f.ivCall25)}</div>
         </div>
       )}
@@ -153,7 +154,7 @@ function KpiLine({ o }: { o: OptionsOverview }) {
     `HV 30T ${ivPct(o.hv30)}`,
     f?.movePct !== null && f?.movePct !== undefined ? `Erw. Bewegung ±${fmt(f.movePct, 1)} %` : null,
     `Put/Call ${ratio(o.pcVolume)}`,
-    f?.skew25 !== null && f?.skew25 !== undefined ? `Skew 25Δ ${f.skew25 > 0 ? "+" : ""}${fmt(f.skew25, 1)} Pkt.` : null,
+    f?.skew25 !== null && f?.skew25 !== undefined ? `Skew 25Δ ${f.skew25 > 0 ? "+" : ""}${fmt(f.skew25, 1)} Pp` : null,
     f?.maxPain ? `Max Pain ${fmtPrice(f.maxPain)}` : null,
   ];
   return <div className="opt-kpiline small">{parts.filter(Boolean).join(" · ")}</div>;
@@ -200,44 +201,44 @@ function OverviewView({ o, onOpen }: { o: OptionsOverview; onOpen: (c: ActiveCon
   const spot = o.spot;
   // CSV: Open Interest je Strike als positive Zahlen (im Diagramm zeigen Puts nach unten)
   useCsvExport(() => [
-    { title: `Open Interest je Strike (Verfall ${f.exp})`, columns: ["Strike", "Call-OI", "Put-OI"], rows: o.oiByStrike.map((r) => [r.strike, r.callOi, r.putOi]) },
+    { title: `Open Interest je Strike (Verfall ${fmtDate(f.exp)})`, columns: ["Strike", "Call-OI", "Put-OI"], rows: o.oiByStrike.map((r) => [r.strike, r.callOi, r.putOi]) },
   ]);
   const oiOption: EOption = {
     grid: { left: 70, right: 12, top: 24, bottom: 26 },
-    legend: { top: 0, right: 6, textStyle: { color: "#8f8f8f", fontSize: 10 }, itemHeight: 8 },
+    legend: { top: 0, right: 6, textStyle: { color: PAL.muted, fontSize: 10 }, itemHeight: 8 },
     tooltip: { ...TIP, trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: (v: number) => fmtBig(Math.abs(v)) },
     xAxis: { type: "category", data: o.oiByStrike.map((r) => fmt(r.strike, r.strike % 1 ? 1 : 0)), ...AXIS },
     yAxis: { type: "value", ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (v: number) => fmtBig(Math.abs(v)) } },
     series: [
       {
-        name: "Call-OI", type: "bar", stack: "oi", data: o.oiByStrike.map((r) => r.callOi), itemStyle: { color: "rgba(41,209,125,0.75)" }, barCategoryGap: "15%",
+        name: "Call-OI", type: "bar", stack: "oi", data: o.oiByStrike.map((r) => r.callOi), itemStyle: { color: PAL.c2, opacity: 0.8 }, barCategoryGap: "15%",
         markLine: spot
           ? {
-              symbol: "none", label: { color: "#ffa028", fontSize: 10, formatter: "Kurs" }, lineStyle: { color: "#ffa028", type: "dashed" },
+              symbol: "none", label: { color: PAL.label, fontSize: 10, formatter: "Kurs" }, lineStyle: { color: PAL.label, type: "dashed" },
               data: [{ xAxis: closestIndex(o.oiByStrike.map((r) => r.strike), spot) }],
             }
           : undefined,
       },
-      { name: "Put-OI", type: "bar", stack: "oi", data: o.oiByStrike.map((r) => -r.putOi), itemStyle: { color: "rgba(255,82,82,0.75)" } },
+      { name: "Put-OI", type: "bar", stack: "oi", data: o.oiByStrike.map((r) => -r.putOi), itemStyle: { color: PAL.c4, opacity: 0.8 } },
     ],
   };
   const termOption: EOption = {
     grid: { left: 44, right: 12, top: 24, bottom: 36 },
-    legend: { top: 0, right: 6, textStyle: { color: "#8f8f8f", fontSize: 10 }, itemHeight: 2 },
+    legend: { top: 0, right: 6, textStyle: { color: PAL.muted, fontSize: 10 }, itemHeight: 2 },
     tooltip: { ...TIP, trigger: "axis", valueFormatter: (v: number) => `${fmt(v, 1)} %` },
-    xAxis: { type: "value", name: "Tage bis Verfall", nameLocation: "middle", nameGap: 20, nameTextStyle: { color: "#8f8f8f", fontSize: 10 }, ...AXIS, min: 0 },
+    xAxis: { type: "value", name: "Tage bis Verfall", nameLocation: "middle", nameGap: 20, nameTextStyle: { color: PAL.muted, fontSize: 10 }, ...AXIS, min: 0 },
     // Luft nach oben, damit die E-Markierung am Earnings-Verfall nicht abgeschnitten wird
     yAxis: { type: "value", scale: true, ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (v: number) => `${fmt(v, 0)} %` }, max: (v: { max: number }) => Math.ceil(v.max * 1.12) },
     series: [
       {
-        name: "ATM-IV", type: "line", data: o.expirations.filter((e) => e.atmIv).map((e) => [e.dte, e.atmIv! * 100]), symbolSize: 5, lineStyle: { color: "#66b8ff", width: 1.6 }, itemStyle: { color: "#66b8ff" },
+        name: "ATM-IV", type: "line", data: o.expirations.filter((e) => e.atmIv).map((e) => [e.dte, e.atmIv! * 100]), symbolSize: 5, lineStyle: { color: PAL.link, width: 1.6 }, itemStyle: { color: PAL.link },
         // Verfall nach den Quartalszahlen markieren (Ereignisprämie in der Laufzeitstruktur)
         markPoint: (() => {
           const e = o.expirations.find((x) => x.earnings && x.atmIv);
-          return e ? { symbol: "pin", symbolSize: 26, itemStyle: { color: "#ffa028" }, label: { formatter: "E", color: "#000", fontSize: 10 }, data: [{ coord: [e.dte, e.atmIv! * 100] }] } : undefined;
+          return e ? { symbol: "pin", symbolSize: 26, itemStyle: { color: PAL.label }, label: { formatter: "E", color: "#000", fontSize: 10 }, data: [{ coord: [e.dte, e.atmIv! * 100] }] } : undefined;
         })(),
       },
-      ...(o.hv30 ? [{ name: "HV 30T", type: "line", data: [[0, o.hv30 * 100], [Math.max(...o.expirations.map((e) => e.dte)), o.hv30 * 100]], symbol: "none", lineStyle: { color: "#8f8f8f", type: "dashed", width: 1 } }] : []),
+      ...(o.hv30 ? [{ name: "HV 30T", type: "line", data: [[0, o.hv30 * 100], [Math.max(...o.expirations.map((e) => e.dte)), o.hv30 * 100]], symbol: "none", lineStyle: { color: PAL.muted, type: "dashed", width: 1 } }] : []),
     ],
   };
   return (
@@ -378,15 +379,15 @@ function VolView({ o, onPick }: { o: OptionsOverview; onPick: (exp: string) => v
   const f = o.focus!;
   const smile: EOption = {
     grid: { left: 44, right: 12, top: 24, bottom: 36 },
-    legend: { top: 0, right: 6, textStyle: { color: "#8f8f8f", fontSize: 10 }, itemHeight: 2 },
+    legend: { top: 0, right: 6, textStyle: { color: PAL.muted, fontSize: 10 }, itemHeight: 2 },
     tooltip: { ...TIP, trigger: "axis", valueFormatter: (v: number) => `${fmt(v, 1)} %` },
-    xAxis: { type: "value", scale: true, name: "Basispreis (Strike)", nameLocation: "middle", nameGap: 20, nameTextStyle: { color: "#8f8f8f", fontSize: 10 }, ...AXIS },
+    xAxis: { type: "value", scale: true, name: "Basispreis (Strike)", nameLocation: "middle", nameGap: 20, nameTextStyle: { color: PAL.muted, fontSize: 10 }, ...AXIS },
     yAxis: { type: "value", scale: true, ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (v: number) => `${fmt(v, 0)} %` } },
     series: [
-      { name: "Call-IV", type: "line", data: o.smile.filter((p) => p.callIv).map((p) => [p.strike, p.callIv! * 100]), symbolSize: 3, lineStyle: { color: "#29d17d", width: 1.2 }, itemStyle: { color: "#29d17d" } },
+      { name: "Call-IV", type: "line", data: o.smile.filter((p) => p.callIv).map((p) => [p.strike, p.callIv! * 100]), symbolSize: 3, lineStyle: { color: PAL.c2, width: 1.2 }, itemStyle: { color: PAL.c2 } },
       {
-        name: "Put-IV", type: "line", data: o.smile.filter((p) => p.putIv).map((p) => [p.strike, p.putIv! * 100]), symbolSize: 3, lineStyle: { color: "#ff5252", width: 1.2 }, itemStyle: { color: "#ff5252" },
-        markLine: o.spot ? { symbol: "none", label: { color: "#ffa028", fontSize: 10, formatter: "Kurs" }, lineStyle: { color: "#ffa028", type: "dashed" }, data: [{ xAxis: o.spot }] } : undefined,
+        name: "Put-IV", type: "line", data: o.smile.filter((p) => p.putIv).map((p) => [p.strike, p.putIv! * 100]), symbolSize: 3, lineStyle: { color: PAL.c4, width: 1.2 }, itemStyle: { color: PAL.c4 },
+        markLine: o.spot ? { symbol: "none", label: { color: PAL.label, fontSize: 10, formatter: "Kurs" }, lineStyle: { color: PAL.label, type: "dashed" }, data: [{ xAxis: o.spot }] } : undefined,
       },
     ],
   };
@@ -394,7 +395,7 @@ function VolView({ o, onPick }: { o: OptionsOverview; onPick: (exp: string) => v
     <>
       <div style={{ padding: "0 8px" }}>
         <div className="section-title" title={explain("Skew")}>Volatilitäts-Smile · Verfall {fmtDate(f.exp)}</div>
-        <Chart option={smile} height={230} title={`Volatilitäts-Smile (Verfall ${f.exp})`} />
+        <Chart option={smile} height={230} title={`Volatilitäts-Smile (Verfall ${fmtDate(f.exp)})`} />
       </div>
       <div style={{ padding: "0 8px" }}>
         <div className="section-title">Alle Verfälle (Klick wählt den Verfall)</div>

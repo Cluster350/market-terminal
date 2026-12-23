@@ -91,7 +91,7 @@ describe("Prognose: Einflussgrößen", () => {
   it("zeigt den Nutzen mit Vorzeichen", () => {
     expect(gainText(0.124)).toBe("+12 %");
     expect(gainText(-0.05)).toBe("−5 %");
-    expect(gainText(0)).toBe("±0 %");
+    expect(gainText(0)).toBe("0 %");
     expect(gainText(null)).toBe("–");
   });
   it("zeichnet die Vergleichslinie ohne Einflussgrößen nur, wenn welche genutzt wurden", () => {

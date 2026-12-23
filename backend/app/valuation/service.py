@@ -22,6 +22,7 @@ from ..providers.base import ScreenFilter
 from .bands import Bands
 from .calc import LAGS, CompanyVal, GroupVal, aggregate, chain_index, company_bands, company_val, sector_relative
 from .models import ValBands, ValDetail, ValMember, ValOverview, ValRow, ValSectorRel, ValSeries
+from ..sectors import SECTOR_DE
 
 log = logging.getLogger("terminal.valuation")
 
@@ -29,12 +30,6 @@ SECTORS = [
     "Technology", "Communication Services", "Consumer Cyclical", "Consumer Defensive", "Energy", "Financial Services",
     "Healthcare", "Industrials", "Basic Materials", "Real Estate", "Utilities",
 ]
-SECTOR_DE = {
-    "Technology": "Technologie", "Healthcare": "Gesundheit", "Financial Services": "Finanzen",
-    "Consumer Cyclical": "Zyklischer Konsum", "Consumer Defensive": "Basiskonsum", "Energy": "Energie",
-    "Utilities": "Versorger", "Industrials": "Industrie", "Communication Services": "Kommunikation",
-    "Basic Materials": "Grundstoffe", "Real Estate": "Immobilien",
-}
 # Börse -> (Land, Region)
 EXCHANGE_COUNTRY = {
     "US": ("USA", "Nordamerika"), "XETRA": ("Deutschland", "Europa"), "LSE": ("Großbritannien", "Europa"),

@@ -194,7 +194,7 @@ export type Command =
  * Ein Ticker allein wechselt das aktive Wertpapier.
  */
 /** Funktionen, die ein Land als Argument verstehen */
-export const COUNTRY_FNS: FnCode[] = ["GC", "FWD", "ECO", "ECST", "WMAP"];
+export const COUNTRY_FNS: FnCode[] = ["GC", "FWD", "ECO", "ECST", "WMAP", "STIM"];
 
 export function parseCommand(input: string): Command | null {
   // "<GO>" bzw. ein abschließendes, eigenständiges "GO" entfernen – nicht das Ende eines

@@ -108,7 +108,7 @@ class NotebookService:
         ok = installed()
         msg = self.error
         if not ok:
-            msg = "Jupyter ist nicht installiert – einmal werkzeuge\\Notebook installieren.bat doppelklicken, dann das Terminal neu starten."
+            msg = "Jupyter ist nicht installiert – Windows: einmal werkzeuge\\Notebook installieren.bat doppelklicken; Mac/Linux: backend/.venv/bin/pip install -r backend/requirements-notebook.txt. Danach das Terminal neu starten."
         elif self.proc is not None and not self.running() and not self.starting:
             msg = msg or "Das Notebook wurde beendet."
         running = self.running() and not self.starting

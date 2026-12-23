@@ -1,8 +1,9 @@
 // TOP – News-Terminal und CN – Firmen-News.
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { PAL } from "../theme/palette";
 import { Empty, ErrorState, Loading, Seg, TickerLink, useSize } from "../components/ui";
-import { displayTicker, fmtAge, fmtDate, fmtTime, isNum, isToday, safeUrl } from "../lib/format";
+import { displayTicker, fmtAge, fmtDate, fmtSigned as fmtSignedNum, fmtTime, isNum, isToday, safeUrl } from "../lib/format";
 import { aiAvailable, engineLabel, EVENT_LABEL, RELEVANCE_LABEL, useAiStatus, useNewsInsights, type NewsInsight } from "../lib/ai";
 import { IS_STATIC } from "../lib/api";
 import { useIntent } from "../lib/intents";
@@ -46,7 +47,7 @@ function saveRead(s: Set<string>) {
 }
 
 function sentimentColor(p: number | null): string {
-  if (!isNum(p)) return "#3a3a3a";
+  if (!isNum(p)) return PAL.ruleStrong;
   if (p > 0.15) return "var(--up)";
   if (p < -0.15) return "var(--down)";
   return "#6a6a6a";
@@ -59,7 +60,7 @@ function sentimentLabel(p: number | null): string {
   return "neutral";
 }
 
-const fmtSigned = (x: number) => `${x > 0 ? "+" : x < 0 ? "−" : "±"}${Math.abs(x).toFixed(2).replace(".", ",")}`;
+const fmtSigned = (x: number) => fmtSignedNum(x, 2);
 
 /** KI-Relevanz als Punkte (0–3), Farbe nach KI-Stimmung. */
 function Relevance({ insight, pending }: { insight?: NewsInsight; pending: boolean }) {

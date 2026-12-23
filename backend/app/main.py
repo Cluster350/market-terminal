@@ -251,6 +251,47 @@ def make_realtime(app: FastAPI, prov: Provider, cfg: Settings, enabled: bool) ->
     )
 
 
+_PYDANTIC_DE = {
+    "missing": "fehlt",
+    "string_too_short": "zu kurz (mindestens {min_length} Zeichen)",
+    "string_too_long": "zu lang (höchstens {max_length} Zeichen)",
+    "too_short": "zu wenige Einträge (mindestens {min_length})",
+    "too_long": "zu viele Einträge (höchstens {max_length})",
+    "greater_than": "muss größer als {gt} sein",
+    "greater_than_equal": "muss mindestens {ge} sein",
+    "less_than": "muss kleiner als {lt} sein",
+    "less_than_equal": "darf höchstens {le} sein",
+    "int_parsing": "keine ganze Zahl",
+    "int_from_float": "keine ganze Zahl",
+    "float_parsing": "keine Zahl",
+    "finite_number": "keine endliche Zahl",
+    "bool_parsing": "nicht ja/nein (true/false)",
+    "literal_error": "nicht erlaubt (erlaubt: {expected})",
+    "enum": "nicht erlaubt (erlaubt: {expected})",
+    "string_pattern_mismatch": "ungültige Zeichen",
+    "string_type": "kein Text",
+    "json_invalid": "kein gültiges JSON",
+    "model_attributes_type": "falscher Aufbau",
+    "dict_type": "falscher Aufbau",
+    "list_type": "keine Liste",
+    "extra_forbidden": "unbekanntes Feld",
+}
+
+
+def _german(err: dict) -> str:
+    """Pydantic-Meldung auf Deutsch. Eigene Prüfungen (ValueError) sind schon deutsch – ohne „Value error, “."""
+    kind, msg = err.get("type", ""), str(err.get("msg", ""))
+    if kind == "value_error":
+        return msg.removeprefix("Value error, ")
+    tpl = _PYDANTIC_DE.get(kind)
+    if tpl is None:
+        return msg
+    try:
+        return tpl.format(**{k: v for k, v in (err.get("ctx") or {}).items()})
+    except (KeyError, IndexError):
+        return tpl.split(" (")[0]
+
+
 def create_app(
     provider: Provider | None = None, cfg: Settings = settings, llm_transport: Optional[httpx.AsyncBaseTransport] = None,
     realtime: Optional[bool] = None, forecast: Optional[str] = None, valuation: Optional[bool] = None,
@@ -343,7 +384,7 @@ def create_app(
     async def validation_error(_: Request, exc: RequestValidationError):
         first = exc.errors()[0] if exc.errors() else {}
         where = ".".join(str(x) for x in first.get("loc", []) if x not in ("query", "body", "path"))
-        msg = f"Ungültiger Parameter {where}: {first.get('msg', '')}".strip()
+        msg = f"Ungültiger Parameter {where}: {_german(first)}".strip()
         return JSONResponse(status_code=422, content={"error": {"code": "validation", "message": msg}})
 
     @app.exception_handler(Exception)

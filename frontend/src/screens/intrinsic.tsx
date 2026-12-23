@@ -3,6 +3,7 @@
 // (übernommen wird erst per Klick).
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { PAL } from "../theme/palette";
 import EChart, { AXIS, TOOLTIP, type EOption } from "../components/EChart";
 import { Empty, ErrorState, Loading } from "../components/ui";
 import { aiErrorText, engineLabel } from "../lib/ai";
@@ -80,8 +81,8 @@ function distOption(d: NonNullable<IntrinsicResult["distribution"]>, value: numb
   if (!d.bins.length) return null;
   const mid = d.bins.map((b) => (b.lo + b.hi) / 2);
   const marks: Record<string, unknown>[] = [];
-  if (isNum(price)) marks.push({ xAxis: price, lineStyle: { color: "#ffa028", width: 2 }, label: { formatter: `Kurs ${fmt(price, 2)}`, color: "#ffa028" } });
-  if (isNum(value)) marks.push({ xAxis: value, lineStyle: { color: "#ececec", width: 1.5 }, label: { formatter: `Wert ${fmt(value, 2)}`, color: "#ececec" } });
+  if (isNum(price)) marks.push({ xAxis: price, lineStyle: { color: PAL.label, width: 2 }, label: { formatter: `Kurs ${fmt(price, 2)}`, color: PAL.label } });
+  if (isNum(value)) marks.push({ xAxis: value, lineStyle: { color: PAL.value, width: 1.5 }, label: { formatter: `Wert ${fmt(value, 2)}`, color: PAL.value } });
   if (isNum(d.p10)) marks.push({ xAxis: d.p10, lineStyle: { color: "#777", type: "dashed" }, label: { formatter: "P10", color: "#888" } });
   if (isNum(d.p90)) marks.push({ xAxis: d.p90, lineStyle: { color: "#777", type: "dashed" }, label: { formatter: "P90", color: "#888" } });
   const bounds = distAxisBounds(d.bins, [price, value]); // Kurs und Wert immer im sichtbaren Bereich

@@ -117,9 +117,9 @@ const RESULT_COLS: { key: string; label: string; num?: boolean; render: (r: Scre
   { key: "div_yield", label: "Div. %", num: true, render: (r) => fmt(r.divYield, 2) },
   { key: "perf_1m", label: "1M %", num: true, render: (r) => <Change value={r.perf1m} digits={1} /> },
   { key: "perf_3m", label: "3M %", num: true, render: (r) => <Change value={r.perf3m} digits={1} /> },
-  { key: "perf_12m", label: "12M %", num: true, render: (r) => <Change value={r.perf12m} digits={1} /> },
+  { key: "perf_12m", label: "1J %", num: true, render: (r) => <Change value={r.perf12m} digits={1} /> },
   { key: "rsi14", label: "RSI", num: true, render: (r) => <span className={isNum(r.rsi14) ? (r.rsi14 > 70 ? "down" : r.rsi14 < 30 ? "up" : "") : ""}>{fmt(r.rsi14, 0)}</span> },
-  { key: "vol_1y", label: "Vola %", num: true, render: (r) => fmt(r.vol1y, 1) },
+  { key: "vol_1y", label: "Schwankung %", num: true, render: (r) => fmt(r.vol1y, 1) },
   { key: "dist_52w_high", label: "52W-H %", num: true, render: (r) => <span className={tone(r.dist52wHigh)}>{fmt(r.dist52wHigh, 1)}</span> },
 ];
 
@@ -145,9 +145,9 @@ export function toCsv(rows: ScreenRow[]): string {
     ["Div.-Rendite %", (r) => r.divYield],
     ["Perf. 1M %", (r) => r.perf1m],
     ["Perf. 3M %", (r) => r.perf3m],
-    ["Perf. 12M %", (r) => r.perf12m],
+    ["Entwicklung 1J %", (r) => r.perf12m],
     ["RSI 14", (r) => r.rsi14],
-    ["Volatilität 1J %", (r) => r.vol1y],
+    ["Schwankung 1J %", (r) => r.vol1y],
     ["Abst. 52W-Hoch %", (r) => r.dist52wHigh],
     ["EODHD-Ticker", (r) => r.ticker],
   ];

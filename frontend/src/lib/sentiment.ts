@@ -120,7 +120,7 @@ export const isExtreme = (rank: number | null | undefined) => isNum(rank) && (ra
 
 // --- Formatierung ---------------------------------------------------------------------------
 
-const signed = (v: number, d: number) => `${v > 0 ? "+" : v < 0 ? "−" : "±"}${fmt(Math.abs(v), d)}`;
+const signed = (v: number, d: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmt(Math.abs(v), d)}`;
 
 /** Wert eines Bausteins mit Einheit. */
 export function compValue(c: Pick<SentComponent, "key" | "unit">, v: number | null | undefined): string {

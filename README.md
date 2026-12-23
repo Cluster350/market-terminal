@@ -1,7 +1,7 @@
 # Market Terminal
 
 Finanzterminal im Stil von Bloomberg Terminal und Reuters/LSEG Workspace auf Basis der
-[EODHD-API](https://eodhd.com). Vier Arbeitsbereiche:
+[EODHD-API](https://eodhd.com). Fünf Arbeitsbereiche:
 
 | Seite | Panels | Inhalt |
 |---|---|---|
@@ -13,8 +13,10 @@ Finanzterminal im Stil von Bloomberg Terminal und Reuters/LSEG Workspace auf Bas
 
 Jedes Panel kann über sein Auswahlfeld oder die Befehlszeile jede Funktion zeigen; das Layout
 jeder Seite ist umschaltbar (1, 2, 3 oder 4 Panels). Weitere Funktionen: HP (Kurshistorie),
-ERN (Earnings), DVD (Dividenden), ANR (Analysten), RV (Peer-Vergleich), OMON (Optionen), TPO (Market Profile), FWD (Terminkurse), EVTS (Earnings-Kalender),
-CMDT (Rohstoffe), SPRD (Zinsspreads), ECST (Länderdaten), W (Watchlist), HELP.
+ERN (Quartalszahlen/Earnings), DVD (Dividenden), ANR (Analysten), RV (Peer-Vergleich), DCF (innerer Wert), SAIS (Saisonalität),
+OMON (Optionen), TPO (Market Profile), FWD (Terminkurse), EVTS (Earnings-Kalender), CMDT (Rohstoffe), SPRD (Zinsspreads),
+ECST (Länderdaten), BWT (Bewertungstrend), RRG (Sektor-Rotation), FCTR (Faktoren), CRYP (Krypto), NB (Notebook),
+ALRT (Kursalarme), W (Watchlist), HELP.
 
 **Mehrere Monitore:** „⧉ FENSTER“ öffnet die aktuelle Seite, „⧉“ im Panelkopf eine einzelne
 Funktion in einem eigenen Browserfenster. Wertpapier, Watchlist und Verlauf sind zwischen den
@@ -99,7 +101,7 @@ Neue Version installieren:
 ## Depot und Risiko (Seite 5 DEPOT)
 
 **PORT** zeigt das eigene Depot: Depotwert, Ergebnis heute und seit Kauf, jede Position mit Kurs,
-Wert, Gewicht und Gewinn/Verlust sowie die Aufteilung nach Branchen, Ländern und Währungen.
+Wert, Gewicht und Gewinn/Verlust sowie die Aufteilung nach Sektoren, Ländern und Währungen.
 - **＋ Position**: Ticker, Stückzahl, Einstandskurs und Kaufdatum (beides freiwillig) eintragen.
   Gibt es den Wert schon, werden Stück und Durchschnittskurs zusammengeführt. Negative Stückzahl
   = Leerverkauf. ✎ bearbeitet, ✕ löscht eine Position.
@@ -143,7 +145,7 @@ Die Weltkarte färbt rund 35 Länder nach einer Kennzahl ein; daneben steht die 
 Für US-Aktien und -ETFs, z. B. `AAPL US OMON` (Demo: `NWND OMON`). Tagesenddaten.
 - **Übersicht:** implizite Volatilität 30 Tage gegen die tatsächliche Schwankung (IV/HV: sind
   Optionen teuer?), **erwartete Bewegung** bis zum gewählten Verfall (Straddle-Preis), Put/Call-
-  Verhältnis, Skew (25 Delta), Max Pain; Open Interest je Strike (Calls grün nach oben, Puts rot
+  Verhältnis, Skew (25 Delta), Max Pain; Open Interest je Strike (Calls blau nach oben, Puts rosa
   nach unten), Volatilität nach Laufzeit, Strikes mit dem größten Open Interest als Widerstand
   bzw. Unterstützung, auffällige Umsätze (Volumen über Open Interest) und aktivste Kontrakte.
 - **Kette:** Calls links, Strike in der Mitte, Puts rechts – Bid, Ask, letzter Preis, Volumen,
@@ -366,13 +368,13 @@ gerade – gemessen an seiner eigenen Geschichte?** Es steht auf der Seite MAKRO
 Auswahlfeld erreichbar). Region **USA** oder **Europa**.
 
 - **Rang 0–100 je Baustein:** Jeder Wert wird mit allen früheren Tagen seit 2015 verglichen (nur Vergangenheit). Rang 70
-  heißt: an 70 von 100 früheren Tagen war die Stimmung ängstlicher. Bei VIX, ø Volatilität und Put/Call ist die Richtung
+  heißt: an 70 von 100 früheren Tagen war die Stimmung ängstlicher. Bei VIX, ø Schwankung und Put/Call ist die Richtung
   gedreht (hoch = Angst).
 - **Gesamtwert „Angst & Gier“:** Mittel der Ränge (jeder Baustein gleich gewichtet), das selbst noch mit allen früheren
   Tagen verglichen wird – ein Mittel ballt sich um 50, erst so stimmt „sorgloser als an X von 100 Tagen“. Farbe: blau =
   Angst, grau = gewöhnlich (Rang 30–70), magenta = Sorglosigkeit; große Marke unter 5 bzw. über 95.
-- **Bausteine USA (9):** VIX · ø Volatilität · Marktbreite (Anteil über 200-Tage-Schnitt) · Hochs/Tiefs (52 Wochen) ·
-  Trust (Anteil steigender Firmen) · Sichere Häfen (Aktien gegen Staatsanleihen, 20 Tage) · Put/Call ≈ · Hochzins vs. Staat ≈
+- **Bausteine USA (9):** VIX · ø Schwankung · Marktbreite (Anteil über 200-Tage-Schnitt) · Hochs/Tiefs (52 Wochen) ·
+  Anteil steigend (Firmen im Plus) · Sichere Häfen (Aktien gegen Staatsanleihen, 20 Tage) · Put/Call ≈ · Hochzins vs. Staat ≈
   · Nachrichtenton. **Europa (6):** dieselben ohne VIX, Put/Call und Hochzins vs. Staat.
 - **Keine Ersatzgrößen:** Was es nur für die USA gibt, steht in Europa sichtbar als „nur USA“ und wird nicht durch etwas
   Ähnliches vertreten. Der Gesamtwert nennt, aus wie vielen Bausteinen er besteht.
@@ -383,7 +385,7 @@ Auswahlfeld erreichbar). Region **USA** oder **Europa**.
 - **Trend (Kontext):** Abstand des Index zum 125-Tage-Schnitt – nur zum Vergleich, nicht im Gesamtwert.
 - **Maximiert (Alt+M)**: Verlauf als Farbstreifen über dem Index, Zerlegung des Gesamtwerts, Marktbreite mit
   200-Tage-Index, Hochs/Tiefs, A/D-Linie (markiert Strecken, in denen der Index steigt, die Mehrheit aber nicht mitgeht),
-  Trust, Breadth (Volumen) und TRIN, Wärmebild je Sektor (26 Wochen) und der **Rückblick**: Wie lief der Index nach
+  Anteil steigend, Volumen steigend und TRIN, Wärmebild je Sektor (26 Wochen) und der **Rückblick**: Wie lief der Index nach
   früheren Phasen mit ähnlicher Stimmung (1/3/6 Monate) – neben „alle Tage“, gezählt nach unabhängigen Episoden, mit
   Urteil deutlich/schwach/zu wenig Fälle.
 - **Datenbasis:** die Firmen des Bewertungstrends (BWT) der Region; beim ersten Start wartet STIM, bis diese Liste steht.
@@ -463,7 +465,7 @@ Einrichten (einmalig, Windows):
 
 Ändern: In der Stream-Deck-Software eine Taste anklicken – unten lassen sich Art, Wert (Ticker wie im Terminal, z. B.
 `SAP.XETRA`), Beschriftung oder Befehl einstellen. Die Terminal-Adresse (Standard `http://127.0.0.1:8000`) nur ändern,
-wenn in der `.env` ein anderer Port steht. Läuft das Terminal nicht, zeigen die Daten-Tasten „Terminal nicht offen“;
+wenn das Terminal unter einem anderen Port läuft (nur Mac/Linux: `PORT=8010 ./start.sh`; unter Windows immer 8000). Läuft das Terminal nicht, zeigen die Daten-Tasten „Terminal nicht offen“;
 ist kein Terminal-Fenster offen, zeigt ein Druck ein Warndreieck. Die Aufträge gehen an das zuletzt benutzte, noch
 offene Fenster – auch bei zwei Browser-Tabs nur an einen. Wurde ein Zusatzfenster geschlossen, übernimmt das zuletzt
 benutzte andere. Seitenwechsel und Maximieren gehen nie an ein Einzelfenster (FENSTER GP …), sondern an ein
@@ -676,7 +678,7 @@ KI-Persona bekommt die fertige Bewertung als Mappe und darf nur deren Zahlen ver
 - **Kennzeichnung:** ausdrücklich *nicht* Aswath Damodaran selbst und keine Anlageberatung.
 - **Bewertung einordnen:** in festen Abschnitten – Story und Lebenszyklus, die vier Treiber, Wert gegen Preis, Was
   muss man glauben?, Risiken, Fazit.
-- **Story → Zahlen:** Du schreibst eine Story, die Persona schlägt Story-Hebel vor. Der Rechenkern rechnet den Wert
+- **Story → Zahlen:** Sie schreiben eine Story, die Persona schlägt Story-Hebel vor. Der Rechenkern rechnet den Wert
   unter dieser Story nach, mit Prüfung nach den „3 P“ (möglich, plausibel, wahrscheinlich). Übernommen wird **erst
   per Klick**.
 - **Rückfragen** im Chat.
@@ -1004,6 +1006,9 @@ CSS-Variablen in `frontend/src/theme/terminal.css`; ein Test prüft, dass beide 
 - **Bilanzbild:** Vermögen kühl (hellblau = Kasse bis dunkelblau = Sachanlagen), Schulden warm (hell = kurzfristig,
   Kupfer = langfristig), Eigenkapital silber, Goodwill schraffiert.
 - **Stimmung (STIM):** Blau = Angst, Grau = gewöhnlich, Rosa = Sorglosigkeit.
+- **Bedienelemente:** Funktionstasten und Seitenreiter gelb (`--key`), der GO-Knopf grün (`--go`) – eigene Variablen,
+  damit sie nie als Signal gelesen werden; in Diagrammen und Tabellen kommen sie nicht vor.
+- **Keine Wertung, nur Richtung** (Calls/Puts, Faktorlasten, VWAP, ausgelöste Marke): Reihenfarben, kein Grün/Rot.
 
 ## Architektur
 

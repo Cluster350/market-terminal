@@ -1,6 +1,7 @@
 // WMAP – Weltkarte: Länder eingefärbt nach Aktienmarkt, Zinsen oder Konjunktur.
 
 import { useMemo } from "react";
+import { PAL } from "../theme/palette";
 import { CURVE_COUNTRIES, ISO3, sendIntent, useIntent } from "../lib/intents";
 import EChart, { registerMap, TOOLTIP } from "../components/EChart";
 import { Empty, ErrorState, Loading, Seg } from "../components/ui";
@@ -131,8 +132,8 @@ export function WMAP(_: ScreenProps) {
         trigger: "item",
         formatter: (p: { name: string; data?: { value: number; label: string; detail: string } }) =>
           p.data
-            ? `<b>${escapeHtml(p.data.label)}</b><br/>${escapeHtml(metric.label)}: <b>${escapeHtml(formatMetric(metric, p.data.value))}</b>${p.data.detail ? `<br/><span style="color:#8f8f8f">${escapeHtml(p.data.detail)}</span>` : ""}`
-            : `${escapeHtml(p.name)}<br/><span style="color:#8f8f8f">keine Daten</span>`,
+            ? `<b>${escapeHtml(p.data.label)}</b><br/>${escapeHtml(metric.label)}: <b>${escapeHtml(formatMetric(metric, p.data.value))}</b>${p.data.detail ? `<br/><span style="color:${PAL.muted}">${escapeHtml(p.data.detail)}</span>` : ""}`
+            : `${escapeHtml(p.name)}<br/><span style="color:${PAL.muted}">keine Daten</span>`,
       },
       visualMap: {
         type: "continuous",
@@ -146,7 +147,7 @@ export function WMAP(_: ScreenProps) {
         itemHeight: 130,
         text: [hiMark + formatMetric(metric, range.max), loMark + formatMetric(metric, range.min)],
         textGap: 6,
-        textStyle: { color: "#8f8f8f", fontSize: 10 },
+        textStyle: { color: PAL.muted, fontSize: 10 },
         inRange: { color: range.colors },
         seriesIndex: 0,
       },
@@ -161,7 +162,7 @@ export function WMAP(_: ScreenProps) {
           selectedMode: false,
           label: { show: false },
           itemStyle: { areaColor: "#141414", borderColor: "#353535", borderWidth: 0.5 },
-          emphasis: { label: { show: false }, itemStyle: { areaColor: "#ffa028", borderColor: "#ffa028" } },
+          emphasis: { label: { show: false }, itemStyle: { areaColor: PAL.label, borderColor: PAL.label } },
           data: Array.from(byIso.values()).map((r) => ({ name: r.c.iso3, value: r.v, label: r.c.name, detail: detail(r.c, metric) })),
         },
       ],

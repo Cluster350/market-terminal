@@ -65,7 +65,7 @@ export const VERDICT_WORD: Record<Verdict, string> = {
 /** Rendite mit Vorzeichen und Prozent (−1,23 %). */
 export function pct(v: number | null | undefined, digits = 1): string {
   if (!isNum(v)) return DASH;
-  return `${v > 0 ? "+" : v < 0 ? "−" : "±"}${fmt(Math.abs(v), digits)} %`;
+  return `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmt(Math.abs(v), digits)} %`;
 }
 
 /** p-Wert als „in x % der Zufallsmischungen“. */

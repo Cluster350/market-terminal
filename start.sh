@@ -4,6 +4,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+if ! python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' 2>/dev/null; then
+  echo "✗ Python 3.11 oder neuer wird benötigt (gefunden: $(python3 --version 2>&1))." >&2
+  exit 1
+fi
 if [ ! -d backend/.venv ]; then
   echo "› Python-Umgebung anlegen"
   python3 -m venv backend/.venv
@@ -21,9 +25,10 @@ if [ ! -f frontend/dist/index.html ] || ! cmp -s frontend/public/BUILD-VERSION f
   (cd frontend && npm install --no-audit --no-fund && npm run build)
 fi
 
-if [ ! -f .env ]; then
-  echo "› Keine .env gefunden – Demo-Modus mit synthetischen Daten."
-  echo "  Für echte Daten: cp .env.example .env und EODHD_API_KEY eintragen."
+# Wie unter Windows: beim ersten Start .env aus der Vorlage anlegen (ohne Schlüssel = Demo-Modus)
+if [ ! -f .env ] && [ -f .env.example ]; then
+  cp .env.example .env
+  echo "› .env aus .env.example angelegt – Demo-Modus, bis EODHD_API_KEY eingetragen ist."
 fi
 
 echo "› Terminal läuft auf http://127.0.0.1:${PORT:-8000}"

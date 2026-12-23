@@ -7,6 +7,7 @@ Ergebnisse folgen festen Regeln und Schlüsselwörtern; sie sind deutlich als De
 from __future__ import annotations
 
 import datetime as dt
+import math
 import re
 import time
 from typing import Optional
@@ -20,16 +21,11 @@ from .agent import suggestions_from, unverified_numbers
 from .brief import BriefData
 from .models import AskRequest, AskResult, Brief, BriefPoint, BriefSection, NewsInput, NewsInsight, ToolTrace
 from .tools import resolve_ticker, run_tool, summarize
+from ..sectors import SECTOR_DE
 
 DEMO_MODEL = "Demo-KI (regelbasiert, kein Sprachmodell)"
 BERLIN = ZoneInfo("Europe/Berlin")
 
-SECTOR_DE = {
-    "Technology": "Technologie", "Healthcare": "Gesundheit", "Financial Services": "Finanzen",
-    "Consumer Cyclical": "Zyklischer Konsum", "Consumer Defensive": "Basiskonsum", "Energy": "Energie",
-    "Utilities": "Versorger", "Industrials": "Industrie", "Communication Services": "Kommunikation",
-    "Basic Materials": "Grundstoffe", "Real Estate": "Immobilien",
-}
 _SECTOR_OF = {f"{c[0]}.{c[2]}": c[3] for c in D.COMPANIES}
 
 EVENT_LABEL = {
@@ -47,8 +43,11 @@ _NEG = ("verfehlt", "senkt", "ausfall", "abbau", "unter druck", "schwächer", "w
 
 
 def de(x: Optional[float], digits: int = 2, sign: bool = False) -> str:
+    """Wie lib/format.ts im Terminal: Tausenderpunkt, Dezimalkomma, Minus „−“, auf null Gerundetes ohne Vorzeichen."""
     if x is None:
         return "–"
+    if abs(x) < 0.5 * 10 ** -digits:
+        x, sign = 0.0, False
     s = f"{x:+,.{digits}f}" if sign else f"{x:,.{digits}f}"
     return s.replace(",", "§").replace(".", ",").replace("§", ".").replace("-", "−")
 
@@ -60,16 +59,26 @@ def pct(x: Optional[float]) -> str:
 def big(x: Optional[float], cur: Optional[str] = None) -> str:
     if x is None:
         return "–"
-    for div, unit in ((1e12, "Bio."), (1e9, "Mrd."), (1e6, "Mio.")):
-        if abs(x) >= div:
-            return f"{de(x / div, 2)} {unit}{' ' + cur if cur else ''}"
+    # wie fmtBig im Terminal: Bio./Mrd. mit zwei, Mio./Tsd. mit einer Nachkommastelle
+    for limit, div, unit, dg in ((1e12, 1e12, "Bio.", 2), (1e9, 1e9, "Mrd.", 2), (1e6, 1e6, "Mio.", 1), (1e4, 1e3, "Tsd.", 1)):
+        if abs(x) >= limit:
+            return f"{de(x / div, dg)} {unit}{' ' + cur if cur else ''}"
     return f"{de(x, 0)}{' ' + cur if cur else ''}"
 
 
-def _price_digits(x: Optional[float]) -> int:
+def _price_digits(x: Optional[float], ticker: Optional[str] = None) -> int:
+    """Wie priceDigits im Terminal: Devisen in Pips (5, bei JPY-Paaren 3), Anleiherenditen 3, Kleinstkurse
+    mit vier gültigen Stellen, sonst 2 bzw. 4 unter 1."""
     if x is None:
         return 2
-    return 4 if abs(x) < 10 else 2
+    a = abs(x)
+    if ticker and ticker.endswith(".FOREX"):
+        return 3 if a >= 20 else 5
+    if ticker and ticker.endswith(".GBOND"):
+        return 3
+    if 0 < a < 0.01:
+        return min(10, math.ceil(-math.log10(a)) + 3)
+    return 2 if a >= 1 or a == 0 else 4
 
 
 _WEEKDAYS = ("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag")
@@ -430,7 +439,7 @@ async def ask(t: Terminal, req: AskRequest) -> AskResult:
             lines.append(res.get("fehler") or res.get("hinweis") or "Keine Bewertung verfügbar.")
         else:
             cur = res.get("waehrung") or ""
-            dg = _price_digits(res.get("kurs"))  # Pennystocks nicht als 0,00
+            dg = _price_digits(res.get("kurs"), ticker)  # Pennystocks nicht als 0,00
             lines.append(f"{res['firma']}: innerer Wert {de(res['wert_je_aktie'], dg)} {cur} je Aktie gegen einen Kurs von "
                          f"{de(res['kurs'], dg)} {cur} ({pct(res['wert_zu_kurs_pct'])}) – Methode nach Damodaran (DCF).")
             b = res.get("bandbreite_je_aktie") or {}
@@ -564,7 +573,7 @@ async def ask(t: Terminal, req: AskRequest) -> AskResult:
             return AskResult(answer=f"{k['fehler']}\n\n{DEMO_HINT}", trace=trace, engine="demo", model=DEMO_MODEL, steps=len(trace),
                              seconds=round(time.monotonic() - started, 1))
         name = k.get("name") or display(ticker)
-        digits = _price_digits(k.get("kurs"))
+        digits = _price_digits(k.get("kurs"), ticker)
         lines.append(f"{name} ({display(ticker)}) steht bei {de(k.get('kurs'), digits)} {k.get('waehrung') or ''}".rstrip() + f", {pct(k.get('veraenderung_prozent'))} zum Vortag.")
         equity = not re.search(r"\.(INDX|FOREX|CC|GBOND|COMM)$", ticker)
         wants_options = bool(_OPTIONS.search(q))

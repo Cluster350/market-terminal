@@ -154,7 +154,7 @@ export function GC(_: ScreenProps) {
     const tenors = q.data[0]?.points.map((p) => p.tenor) ?? [];
     const series: unknown[] = [];
     for (const c of q.data) {
-      const color = CURVE_COLORS[c.country] || "#ececec";
+      const color = CURVE_COLORS[c.country] || PAL.value;
       series.push({ name: `${c.country} heute`, type: "line", data: c.points.map((p) => p.y), lineStyle: { color, width: 2 }, itemStyle: { color }, symbolSize: 6, connectNulls: true });
       if (compare !== "none") {
         series.push({
@@ -171,7 +171,7 @@ export function GC(_: ScreenProps) {
     return {
       // viele Linien (sechs Länder mit Vergleich): Legende umbricht – Diagramm rückt nach unten statt die Achse zu verdecken
       grid: { left: 46, right: 16, top: series.length > 8 ? 62 : series.length > 4 ? 46 : 30, bottom: 26 },
-      legend: { top: 4, textStyle: { color: "#8f8f8f", fontSize: 10 }, itemHeight: 6 },
+      legend: { top: 4, textStyle: { color: PAL.muted, fontSize: 10 }, itemHeight: 6 },
       tooltip: { trigger: "axis", ...TOOLTIP, valueFormatter: (v: number) => (isNum(v) ? `${v.toFixed(3).replace(".", ",")} %` : DASH) },
       xAxis: { type: "category", data: tenors.map((t) => t.replace("Y", "J")), boundaryGap: false, ...AXIS },
       yAxis: { type: "value", scale: true, ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (v: number) => `${v.toFixed(1).replace(".", ",")} %` } },
@@ -306,12 +306,12 @@ export function SPRD(_: ScreenProps) {
     const dates = all.filter((d) => d > from);
     return {
       grid: { left: 52, right: 16, top: 30, bottom: 50 },
-      legend: { top: 4, textStyle: { color: "#8f8f8f", fontSize: 10 }, itemHeight: 6 },
+      legend: { top: 4, textStyle: { color: PAL.muted, fontSize: 10 }, itemHeight: 6 },
       tooltip: { trigger: "axis", ...TOOLTIP, valueFormatter: (v: number) => (isNum(v) ? `${Math.round(v)} bp` : DASH) },
       // Tagesdatum statt "MM.JJJJ": sonst standen zwei gleiche Monatslabels nebeneinander
       xAxis: { type: "category", data: dates, ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (v: string) => `${v.slice(8, 10)}.${v.slice(5, 7)}.${v.slice(2, 4)}` } },
       yAxis: { type: "value", ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (v: number) => `${fmt(v, Number.isInteger(v) ? 0 : 1)} bp` } },
-      dataZoom: [{ type: "inside" }, { type: "slider", height: 16, bottom: 6, borderColor: "#262626", textStyle: { color: "#8f8f8f" }, fillerColor: "rgba(255,160,40,0.12)" }],
+      dataZoom: [{ type: "inside" }, { type: "slider", height: 16, bottom: 6, borderColor: PAL.rule, textStyle: { color: PAL.muted }, fillerColor: "rgba(255,160,40,0.12)" }],
       series: q.data.map((s, i) => {
         const m = new Map(s.t.map((t, j) => [t, s.v[j]]));
         return {
@@ -535,7 +535,7 @@ function ConsensusCompare({ r }: { r: ForecastResult }) {
       <span>
         Nächster Termin {fcTime(r.forecast.t[0], r.freq)}: Modell <b>{fmtVal(r.forecast.median[0], r)}</b>{" "}
         <span className="muted">(80 %: {fmt(r.forecast.lo80[0], d)} – {fmt(r.forecast.hi80[0], d)})</span> · Konsens{" "}
-        <b style={{ color: "#6fa8ff" }}>{isNum(r.nextConsensus) ? fmtVal(r.nextConsensus, r) : DASH}</b>
+        <b style={{ color: PAL.link }}>{isNum(r.nextConsensus) ? fmtVal(r.nextConsensus, r) : DASH}</b>
       </span>
       {q.consensusN > 0 && isNum(q.consensusMae) && isNum(q.modelMae1) && (
         <span className="muted">
@@ -634,12 +634,12 @@ export function ECST(_: ScreenProps) {
       series: [
         {
           type: "bar",
-          data: rows.map((r) => ({ value: r.v, itemStyle: { color: (r.v as number) >= 0 ? "#ffa028" : "#ff5252" } })),
+          data: rows.map((r) => ({ value: r.v, itemStyle: { color: (r.v as number) >= 0 ? PAL.label : PAL.down } })),
           barWidth: "60%",
           label: {
             show: true,
             position: "right",
-            color: "#ececec",
+            color: PAL.value,
             fontSize: 10,
             formatter: (p: { value: number }) =>
               ind?.unit === "USD" ? (focus === "gdp_per_capita_usd" ? fmtInt(p.value) : fmtBig(p.value, 1)) : `${fmt(p.value, 1)} %`,
@@ -698,7 +698,7 @@ export function ECST(_: ScreenProps) {
                           return (
                             <td key={ind.key} className="num" title={v?.year ? `Stand ${v.year}` : undefined}>
                               <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
-                                <Spark data={hist.slice(-10)} width={40} height={12} color="#5c5c5c" />
+                                <Spark data={hist.slice(-10)} width={40} height={12} color={PAL.dim} />
                                 {ind.key === "gdp_per_capita_usd" ? fmtInt(v?.value) : ind.unit === "USD" ? fmtBig(v?.value) : fmt(v?.value, 1)}
                                 <span className="xs dim">{v?.year ? `’${String(v.year).slice(2)}` : ""}</span>
                               </span>

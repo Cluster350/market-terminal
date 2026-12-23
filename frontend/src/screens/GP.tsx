@@ -211,7 +211,7 @@ export function earningsMarkers(items: EarningsItem[], bars: Bar[]) {
     const idx = times.findIndex((t) => (after ? t > e.reportDate! : t >= e.reportDate!));
     if (idx < 0) continue;
     const beat = isNum(e.epsEstimate) ? e.epsActual >= e.epsEstimate : true;
-    out.push({ time: bars[idx].time, position: "aboveBar", color: beat ? "#29d17d" : "#ff5252", shape: "circle", text: "E" });
+    out.push({ time: bars[idx].time, position: "aboveBar", color: beat ? PAL.up : PAL.down, shape: "circle", text: "E" });
   }
   return out.sort((a, b) => String(a.time).localeCompare(String(b.time)));
 }
@@ -258,12 +258,12 @@ export function rsiSeries(values: number[], period = 14): (number | null)[] {
   }
   g /= period;
   l /= period;
-  out[period] = l === 0 ? 100 : 100 - 100 / (1 + g / l);
+  out[period] = l === 0 ? (g > 0 ? 100 : 50) : 100 - 100 / (1 + g / l); // wie der Server: ohne Bewegung 50
   for (let i = period + 1; i < values.length; i++) {
     const d = values[i] - values[i - 1];
     g = (g * (period - 1) + Math.max(d, 0)) / period;
     l = (l * (period - 1) + Math.max(-d, 0)) / period;
-    out[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l);
+    out[i] = l === 0 ? (g > 0 ? 100 : 50) : 100 - 100 / (1 + g / l);
   }
   return out;
 }
@@ -371,9 +371,9 @@ const COMPARE_COLORS = [PAL.c4, PAL.c5, PAL.c6, PAL.c3];
 
 /** Aussehen einer Kursmarke im Chart je Zustand. */
 export function markStyle(a: Pick<Alert, "alarm" | "active" | "triggeredAt" | "note">): { color: string; style: LineStyle; title: string } {
-  if (!a.alarm) return { color: "#66b8ff", style: LineStyle.Dashed, title: a.note ? a.note.slice(0, 18) : "" };
-  if (a.active) return { color: "#ffa028", style: LineStyle.Solid, title: "🔔" };
-  return a.triggeredAt ? { color: "#29d17d", style: LineStyle.Dotted, title: "✓" } : { color: "#5c5c5c", style: LineStyle.Dotted, title: "" };
+  if (!a.alarm) return { color: PAL.link, style: LineStyle.Dashed, title: a.note ? a.note.slice(0, 18) : "" };
+  if (a.active) return { color: PAL.label, style: LineStyle.Solid, title: "🔔" };
+  return a.triggeredAt ? { color: PAL.accent, style: LineStyle.Dotted, title: "✓" } : { color: PAL.dim, style: LineStyle.Dotted, title: "" };
 }
 
 export default function GP({ ticker }: ScreenProps) {
@@ -560,7 +560,7 @@ export default function GP({ ticker }: ScreenProps) {
       const data = all.slice(idx).map((b) => ({ time: b.time, value: isYield ? (b.close - b0) * 100 : (b.close / b0 - 1) * 100 }));
       return { label, color, data };
     };
-    const own = norm(hist.data, ticker ? displayTicker(ticker) : "", "#ffa028");
+    const own = norm(hist.data, ticker ? displayTicker(ticker) : "", PAL.label);
     const others = compare.map((t, i) => norm(compareQ[i]?.data, displayTicker(t), COMPARE_COLORS[i % COMPARE_COLORS.length]));
     return [own, ...others].filter((x): x is NonNullable<typeof x> => !!x);
   }, [comparing, bars, hist.data, compare, compareQ, ticker, isYield]);
@@ -693,16 +693,16 @@ export default function GP({ ticker }: ScreenProps) {
     if (!host || !hasData) return;
     const baseOptions = {
       autoSize: true,
-      layout: { background: { type: ColorType.Solid, color: "#0a0a0a" }, textColor: "#8f8f8f", fontFamily: "IBM Plex Mono, ui-monospace, monospace", fontSize: 11, attributionLogo: false },
+      layout: { background: { type: ColorType.Solid, color: "#0a0a0a" }, textColor: PAL.muted, fontFamily: "IBM Plex Mono, ui-monospace, monospace", fontSize: 11, attributionLogo: false },
       grid: { vertLines: { color: "#151515" }, horzLines: { color: "#151515" } },
       crosshair: { mode: CrosshairMode.Normal, vertLine: { color: "#555", labelBackgroundColor: "#2a2a2a" }, horzLine: { color: "#555", labelBackgroundColor: "#2a2a2a" } },
-      timeScale: { borderColor: "#262626", timeVisible: intradayRange, secondsVisible: false, rightOffset: 3, minBarSpacing: 0.02, tickMarkFormatter: tickLabel },
+      timeScale: { borderColor: PAL.rule, timeVisible: intradayRange, secondsVisible: false, rightOffset: 3, minBarSpacing: 0.02, tickMarkFormatter: tickLabel },
     };
     // Gleich breite Preisachsen: sonst stehen Kurs- und RSI-Bereich gegeneinander versetzt
     const axisWidth = 76;
     const chart = createChart(host, {
       ...baseOptions,
-      rightPriceScale: { borderColor: "#262626", minimumWidth: axisWidth, scaleMargins: { top: 0.08, bottom: comparing ? 0.05 : 0.22 } },
+      rightPriceScale: { borderColor: PAL.rule, minimumWidth: axisWidth, scaleMargins: { top: 0.08, bottom: comparing ? 0.05 : 0.22 } },
       localization: {
         locale: "de-DE",
         timeFormatter: crosshairTime,
@@ -714,21 +714,21 @@ export default function GP({ ticker }: ScreenProps) {
     const refs: NonNullable<typeof seriesRef.current> = { main: null, vol: null, vwap: null, ma: new Map(), bands: [], cmp: [], osc: [], ehl: [], scanFit: null, cone: [], band: [] };
     if (comparing) {
       for (let i = 0; i < compare.length + 1; i++) {
-        refs.cmp.push(chart.addLineSeries({ color: i === 0 ? "#ffa028" : COMPARE_COLORS[(i - 1) % COMPARE_COLORS.length], lineWidth: i === 0 ? 2 : 1, priceLineVisible: false }));
+        refs.cmp.push(chart.addLineSeries({ color: i === 0 ? PAL.label : COMPARE_COLORS[(i - 1) % COMPARE_COLORS.length], lineWidth: i === 0 ? 2 : 1, priceLineVisible: false }));
       }
     } else {
       if (drawKind === "dots") {
         // unsichtbare Kurslinie: trägt Fadenkreuz, Kursmarke, Ereignisse (E) und Alarme – gezeichnet werden nur die Punkte
-        refs.main = chart.addLineSeries({ color: "#ececec", lineVisible: false, priceLineColor: "#ffa028", crosshairMarkerBorderColor: "#0a0a0a" });
+        refs.main = chart.addLineSeries({ color: PAL.value, lineVisible: false, priceLineColor: PAL.label, crosshairMarkerBorderColor: "#0a0a0a" });
       } else if (kind === "candle") {
         refs.main = chart.addCandlestickSeries({
-          upColor: "#29d17d", downColor: "#ff5252", borderUpColor: "#29d17d", borderDownColor: "#ff5252",
-          wickUpColor: "#29d17d", wickDownColor: "#ff5252", priceLineColor: "#ffa028",
+          upColor: PAL.up, downColor: PAL.down, borderUpColor: PAL.up, borderDownColor: PAL.down,
+          wickUpColor: PAL.up, wickDownColor: PAL.down, priceLineColor: PAL.label,
         });
       } else if (kind === "line") {
-        refs.main = chart.addLineSeries({ color: "#ececec", lineWidth: 2, priceLineColor: "#ececec" });
+        refs.main = chart.addLineSeries({ color: PAL.value, lineWidth: 2, priceLineColor: PAL.value });
       } else {
-        refs.main = chart.addAreaSeries({ lineColor: "#ececec", topColor: "rgba(236,236,236,0.22)", bottomColor: "rgba(236,236,236,0.02)", lineWidth: 2 });
+        refs.main = chart.addAreaSeries({ lineColor: PAL.value, topColor: "rgba(236,236,236,0.22)", bottomColor: "rgba(236,236,236,0.02)", lineWidth: 2 });
       }
       refs.vol = chart.addHistogramSeries({ priceScaleId: "vol", priceFormat: { type: "volume" }, lastValueVisible: false, priceLineVisible: false });
       chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
@@ -742,12 +742,12 @@ export default function GP({ ticker }: ScreenProps) {
         }));
       }
       if (intradayRange && showVwap) {
-        refs.vwap = chart.addLineSeries({ color: "#f2c200", lineWidth: 1, lineStyle: LineStyle.Solid, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false });
+        refs.vwap = chart.addLineSeries({ color: PAL.c3, lineWidth: 1, lineStyle: LineStyle.Dashed, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false });
       }
       if (bandOn) {
         // erst die fünf Bänder (Vergangenheit), dann ihre Fortsetzung mit den Schätzungen
         const look = [
-          ["rgba(255,160,40,0.4)", LineStyle.Dotted, 1], ["rgba(255,160,40,0.7)", LineStyle.Dashed, 1], ["#ffa028", LineStyle.Solid, 2],
+          ["rgba(255,160,40,0.4)", LineStyle.Dotted, 1], ["rgba(255,160,40,0.7)", LineStyle.Dashed, 1], [PAL.label, LineStyle.Solid, 2],
           ["rgba(255,160,40,0.7)", LineStyle.Dashed, 1], ["rgba(255,160,40,0.4)", LineStyle.Dotted, 1],
         ] as const;
         for (const future of [false, true]) {
@@ -772,7 +772,7 @@ export default function GP({ ticker }: ScreenProps) {
       if (scanOn) {
         // gefundene Gerade zum Balken unter dem Fadenkreuz (Länge, Steigung, im Rückblick der Griff in spätere Kurse);
         // die Punkte selbst zeichnet TrendDotsPrimitive (fließende Farben)
-        refs.scanFit = chart.addLineSeries({ color: "#ffa028", lineWidth: 2, lineStyle: LineStyle.Dashed, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false });
+        refs.scanFit = chart.addLineSeries({ color: PAL.label, lineWidth: 2, lineStyle: LineStyle.Dashed, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false });
       }
     }
     let rsiChart: IChartApi | null = null;
@@ -781,7 +781,7 @@ export default function GP({ ticker }: ScreenProps) {
       const os = OSC_STYLE[osc];
       rsiChart = createChart(rsiRef.current, {
         ...baseOptions,
-        rightPriceScale: { borderColor: "#262626", minimumWidth: axisWidth, scaleMargins: { top: 0.1, bottom: 0.1 } },
+        rightPriceScale: { borderColor: PAL.rule, minimumWidth: axisWidth, scaleMargins: { top: 0.1, bottom: 0.1 } },
         // Roofing-Filter in Kurseinheiten (auch Kleinstkurse), sonst feste Nachkommastellen
         localization: { locale: "de-DE", timeFormatter: crosshairTime, priceFormatter: (p: number) => (osc === "roof" ? fmtPrice(p) : fmt(p, os.digits)) },
         timeScale: { ...baseOptions.timeScale, visible: false },
@@ -891,7 +891,7 @@ export default function GP({ ticker }: ScreenProps) {
           : null;
       const em = !intradayRange && earn.data ? earningsMarkers(earn.data.history, bars) : [];
       // im Punkte-Modus (Trend-Scan) orange Quadrate, damit „E“ nicht wie ein Trendpunkt aussieht
-      s.main.setMarkers(drawKind === "dots" ? em.map((m) => ({ ...m, color: "#ffa028", shape: "square" as const })) : em);
+      s.main.setMarkers(drawKind === "dots" ? em.map((m) => ({ ...m, color: PAL.label, shape: "square" as const })) : em);
     }
     if (bands && s.bands.length === 2) {
       s.bands[0].setData(bands.upper);
@@ -1013,9 +1013,9 @@ export default function GP({ ticker }: ScreenProps) {
     vpLines.current = [];
     if (!main || !vp) return;
     vpLines.current = [
-      main.createPriceLine({ price: vp.poc, color: "#ff8000", lineWidth: 1, lineStyle: LineStyle.LargeDashed, axisLabelVisible: true, title: "POC" }),
-      main.createPriceLine({ price: vp.vah, color: "#8f8f8f", lineWidth: 1, lineStyle: LineStyle.Dotted, axisLabelVisible: true, title: "VAH" }),
-      main.createPriceLine({ price: vp.val, color: "#8f8f8f", lineWidth: 1, lineStyle: LineStyle.Dotted, axisLabelVisible: true, title: "VAL" }),
+      main.createPriceLine({ price: vp.poc, color: PAL.accent, lineWidth: 1, lineStyle: LineStyle.LargeDashed, axisLabelVisible: true, title: "POC" }),
+      main.createPriceLine({ price: vp.vah, color: PAL.muted, lineWidth: 1, lineStyle: LineStyle.Dotted, axisLabelVisible: true, title: "VAH" }),
+      main.createPriceLine({ price: vp.val, color: PAL.muted, lineWidth: 1, lineStyle: LineStyle.Dotted, axisLabelVisible: true, title: "VAL" }),
     ];
   }, [vp, chartGen]);
 
@@ -1258,7 +1258,7 @@ export default function GP({ ticker }: ScreenProps) {
     }
     const r = scanRows[idx];
     const strong = r.rank !== null && dotTier(r.rank) >= STRONG_TIER;
-    series.applyOptions({ color: strong ? "#ffa028" : "rgba(150,150,150,0.8)" });
+    series.applyOptions({ color: strong ? PAL.label : "rgba(150,150,150,0.8)" });
     series.setData(pts);
   }, [scanFitKey, scanRows, chartGen]);
   const shownIdx = shown ? bars.indexOf(shown) : -1;
@@ -1321,14 +1321,14 @@ export default function GP({ ticker }: ScreenProps) {
                 SMA {m.n}
               </label>
             ))}
-            <label className="check" style={{ color: boll ? "#66b8ff" : undefined }} title="Bollinger-Bänder 20 Tage, ±2 Standardabweichungen">
+            <label className="check" style={{ color: boll ? PAL.link : undefined }} title="Bollinger-Bänder 20 Tage, ±2 Standardabweichungen">
               <input type="checkbox" checked={boll} onChange={(e) => setBoll(e.target.checked)} />
               BB 20
             </label>
             {!isYield && !IS_STATIC && (
               <label
                 className="check"
-                style={{ color: showCone ? "#ff8000" : undefined }}
+                style={{ color: showCone ? PAL.accent : undefined }}
                 title={
                   "Schwankungskegel: erwartete Spanne der nächsten 21 Handelstage (gestrichelt ±1 Standardabweichung ≈ 68 %, gepunktet ±2 ≈ 95 %), " +
                   "aus der Prognose der Schwankung (Chronos-2 bzw. Statistik). Keine Aussage über die Richtung." +
@@ -1343,7 +1343,7 @@ export default function GP({ ticker }: ScreenProps) {
             {!isYield && !IS_STATIC && ticker && isEquity(ticker) && (
               <label
                 className="check"
-                style={{ color: showBand ? "#ffa028" : undefined }}
+                style={{ color: showBand ? PAL.label : undefined }}
                 title={
                   "KGV-Band: Kurs, der dem üblichen KGV dieser Aktie entspräche – Median (durchgezogen), 25–75 % (gestrichelt), " +
                   "10–90 % (gepunktet) der letzten zehn Jahre; rechts mit den Gewinnschätzungen der Analysten fortgesetzt." +
@@ -1402,7 +1402,7 @@ export default function GP({ ticker }: ScreenProps) {
           </>
         )}
         {intradayRange && !isYield && (
-          <label className="check" style={{ color: showVwap ? "#f2c200" : undefined }} title="Volumengewichteter Durchschnittskurs je Handelstag">
+          <label className="check" style={{ color: showVwap ? PAL.c3 : undefined }} title="Volumengewichteter Durchschnittskurs je Handelstag">
             <input type="checkbox" checked={showVwap} onChange={(e) => setShowVwap(e.target.checked)} />
             VWAP
           </label>
@@ -1421,7 +1421,7 @@ export default function GP({ ticker }: ScreenProps) {
           </label>
         )}
         {!comparing && (
-          <label className="small muted" style={{ color: scanOn ? "#29d17d" : undefined }} title={SCAN_INFO[scan]}>
+          <label className="small muted" style={{ color: scanOn ? PAL.c6 : undefined }} title={SCAN_INFO[scan]}>
             Trend-Scan{" "}
             <select className="field" aria-label="Trend-Scanning" value={scan} onChange={(e) => setScan(e.target.value as ScanMode)}>
               <option value="off">{SCAN_LABEL.off}</option>
@@ -1437,7 +1437,7 @@ export default function GP({ ticker }: ScreenProps) {
           </label>
         )}
         {scanOn && scan.startsWith("back") && (
-          <span className="small" style={{ color: "#ffa028" }} title={SCAN_INFO[scan]}>
+          <span className="small" style={{ color: PAL.label }} title={SCAN_INFO[scan]}>
             ⚠ Rückblick: nutzt spätere Kurse – kein Signal
           </span>
         )}
@@ -1471,7 +1471,7 @@ export default function GP({ ticker }: ScreenProps) {
         {!comparing && !isYield && (
           <label
             className="check"
-            style={{ color: showVp ? "#ff8000" : undefined }}
+            style={{ color: showVp ? PAL.accent : undefined }}
             title={
               intradayRange
                 ? "Volumenprofil: Umsatz je Preisstufe aus den Intraday-Kerzen, mit POC und Value Area (70 %)"

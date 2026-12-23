@@ -139,7 +139,7 @@ export function NB(_: ScreenProps) {
       ) : external ? (
         <div className="nb-info">
           <b>Das Notebook läuft in einem eigenen Fenster.</b>
-          <p>Schließt du das Fenster, erscheint es wieder hier.</p>
+          <p>Schließen Sie das Fenster, erscheint es wieder hier.</p>
           <p>
             <button type="button" className="btn" onClick={detach}>
               Fenster nach vorn holen

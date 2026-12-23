@@ -10,10 +10,11 @@ Hälfte der Jahre?
 
 from __future__ import annotations
 
-import statistics
+import calendar
 import datetime as dt
 import math
 import random
+import statistics
 from typing import Optional, Sequence
 
 WEEKDAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
@@ -21,6 +22,15 @@ MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August"
 PERMUTATIONS = 1000
 SEED = 20261123  # gleiches Ergebnis bei jedem Aufruf
 
+
+
+def _yday365(day: dt.date) -> int:
+    """Tag im Jahr auf dem Raster eines Nicht-Schaltjahrs (1–365): der 29. Februar zählt wie der 28., danach rückt
+    nichts um einen Tag – sonst lagen im Schaltjahr alle Werte ab März einen Tag daneben, der 31. Dezember fiel heraus."""
+    n = day.timetuple().tm_yday
+    if calendar.isleap(day.year) and n >= 60:
+        return n - 1
+    return n
 
 def daily_returns(dates: Sequence[str], closes: Sequence[Optional[float]]) -> list[tuple[dt.date, float]]:
     """Tagesrenditen in % (Schlusskurs gegen den vorigen Handelstag mit Kurs)."""
@@ -168,7 +178,7 @@ def year_path(dates: Sequence[str], closes: Sequence[Optional[float]], current_y
         if last_year is not None and day.year != last_year and last is not None:
             prev_close[day.year] = last
         if day.year in prev_close:
-            by_year.setdefault(day.year, []).append((day.timetuple().tm_yday, (c / prev_close[day.year] - 1) * 100))
+            by_year.setdefault(day.year, []).append((_yday365(day), (c / prev_close[day.year] - 1) * 100))
         last, last_year = c, day.year
     full = [y for y in by_year if y != current_year and by_year[y][-1][0] >= 350 and by_year[y][0][0] <= 10]
     grid = list(range(1, 366))

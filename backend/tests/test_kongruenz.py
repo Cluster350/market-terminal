@@ -76,3 +76,32 @@ def test_alarmzaehlung_und_ki_status_wie_im_terminal(tmp_path):
 def test_ki_laender_einheitlich():
     assert tools._land_iso("UK") == "GB" and tools._land_iso("Großbritannien".upper()) == "GB" and tools._land_iso("de") == "DE"
     assert tools._land_iso("") is None
+
+
+def test_sektornamen_wie_im_terminal():
+    import pathlib
+    import re
+
+    from app.sectors import SECTOR_DE
+
+    src = (pathlib.Path(__file__).resolve().parents[2] / "frontend/src/lib/format.ts").read_text(encoding="utf-8")
+    block = src[src.index("export const SECTOR_DE"):]
+    block = block[: block.index("};")]
+    pairs = dict(re.findall(r'"?([A-Za-z ]+?)"?: "([^"]+)"', block.split("{", 1)[1]))
+    assert {k.strip(): v for k, v in pairs.items()} == SECTOR_DE
+
+
+def test_fehlermeldungen_deutsch_und_hebel_geprueft():
+    with TestClient(create_app(DemoProvider(now_fn=lambda: NOW))) as c:
+        r = c.get("/api/search", params={"limit": "abc"})
+        assert r.status_code == 422 and "keine ganze Zahl" in r.json()["error"]["message"]
+        bad = c.post("/api/intrinsic/QBIT.US", json={"levers": {"wachstum": 0.2}})
+        assert bad.status_code == 400 and "growth_next" in bad.json()["error"]["message"]
+        camel = c.post("/api/intrinsic/QBIT.US", json={"levers": {"growthNext": 0.2}, "simulate": False})
+        assert camel.status_code == 200
+
+
+def test_fernsteuerung_erlaubt_ticker_mit_unterstrich():
+    from app.deck import RemoteCommand
+
+    assert RemoteCommand(command="ABC_D.US GP").command == "ABC_D.US GP"

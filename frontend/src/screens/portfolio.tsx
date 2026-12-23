@@ -2,6 +2,7 @@
 // Das Depot liegt als Datei auf dem Rechner (Backend); jede Änderung wird sofort gespeichert.
 
 import { useQueryClient } from "@tanstack/react-query";
+import { PAL } from "../theme/palette";
 import { lazy, Suspense, useMemo, useState, type ReactNode } from "react";
 import { Empty, ErrorState, Loading, Seg, Table, TickerLink, type Column } from "../components/ui";
 import { loadingText, strength, usePortfolioFactors, type Loading as FactorLoading } from "../lib/factors";
@@ -535,7 +536,7 @@ export function PORT(_: ScreenProps) {
         {aq.isError && <ErrorState error={aq.error} onRetry={() => aq.refetch()} />}
         {a && a.rows.length > 0 && (
           <div className="alloc-grid">
-            <Bars title="Branchen" slices={a.allocation.sector ?? []} label={(k) => (k === "Kasse" || k === "Unbekannt" ? k : sectorDe(k))} />
+            <Bars title="Sektoren" slices={a.allocation.sector ?? []} label={(k) => (k === "Kasse" || k === "Unbekannt" ? k : sectorDe(k))} />
             <Bars title="Länder (Börse)" slices={a.allocation.country ?? []} />
             <Bars title="Währungen" slices={a.allocation.currency ?? []} />
           </div>
@@ -607,7 +608,7 @@ function FactorBox({ version }: { version: number | undefined }) {
   const bar = (b: number | null) => {
     if (!isNum(b)) return null;
     const w = Math.min(1, Math.abs(b)) * 50;
-    return <span style={{ left: b >= 0 ? "50%" : `${50 - w}%`, width: `${w}%`, background: b >= 0 ? "var(--up)" : "var(--down)" }} />;
+    return <span style={{ left: b >= 0 ? "50%" : `${50 - w}%`, width: `${w}%`, background: "var(--c1)" }} />; // Richtung, keine Wertung: eine Farbe für beide Seiten
   };
   // Markt: Beta 0 … 2 von links, neutral grau (Mitte = Beta 1 = schwankt wie der Markt) – kein „negativ“, kein Rot
   const marketBar = (b: number | null) =>
@@ -659,7 +660,7 @@ function FactorBox({ version }: { version: number | undefined }) {
               {rows.map((l) => (
                 <tr key={l.key}>
                   <td><b>{l.label}</b></td>
-                  <td className={`num ${l.key === "market" ? "" : tone(l.beta, 2)}`}>{isNum(l.beta) ? `${l.key !== "market" && l.beta > 0 ? "+" : ""}${fmt(l.beta, 2)}` : "–"}</td>
+                  <td className="num">{isNum(l.beta) ? `${l.key !== "market" && l.beta > 0 ? "+" : ""}${fmt(l.beta, 2)}` : "–"}</td>
                   <td data-csv=""><span className="factor-bar">{l.key === "market" ? marketBar(l.beta) : bar(l.beta)}</span></td>
                   <td className="num">{isNum(l.t) ? fmt(l.t, 1) : "–"}</td>
                   <td className="small">
@@ -707,17 +708,17 @@ export function RISK(_: ScreenProps) {
 
   const option = {
     grid: { left: 42, right: 12, top: 26, bottom: 22 },
-    legend: { top: 0, right: 6, textStyle: { color: "#8f8f8f", fontSize: 10 }, itemHeight: 2 },
-    tooltip: { trigger: "axis", backgroundColor: "#111", borderColor: "#3a3a3a", textStyle: { color: "#ececec", fontSize: 11 }, valueFormatter: (v: number) => fmt(v, 1) },
+    legend: { top: 0, right: 6, textStyle: { color: PAL.muted, fontSize: 10 }, itemHeight: 2 },
+    tooltip: { trigger: "axis", backgroundColor: "#111", borderColor: PAL.ruleStrong, textStyle: { color: PAL.value, fontSize: 11 }, valueFormatter: (v: number) => fmt(v, 1) },
     xAxis: {
       type: "category", data: a.series.t, boundaryGap: false,
-      axisLine: { lineStyle: { color: "#3a3a3a" } }, axisLabel: { color: "#8f8f8f", fontSize: 10, formatter: (v: string) => fmtShortDate(v) },
+      axisLine: { lineStyle: { color: PAL.ruleStrong } }, axisLabel: { color: PAL.muted, fontSize: 10, formatter: (v: string) => fmtShortDate(v) },
     },
-    yAxis: { type: "value", scale: true, splitLine: { lineStyle: { color: "#171717" } }, axisLabel: { color: "#8f8f8f", fontSize: 10 } },
+    yAxis: { type: "value", scale: true, splitLine: { lineStyle: { color: PAL.grid } }, axisLabel: { color: PAL.muted, fontSize: 10 } },
     series: [
-      { name: "Depot", type: "line", data: a.series.portfolio, showSymbol: false, lineStyle: { width: 1.6, color: "#ffa028" }, itemStyle: { color: "#ffa028" } },
+      { name: "Depot", type: "line", data: a.series.portfolio, showSymbol: false, lineStyle: { width: 1.6, color: PAL.label }, itemStyle: { color: PAL.label } },
       ...(a.series.benchmark.length
-        ? [{ name: `${bench} (${a.base})`, type: "line", data: a.series.benchmark, showSymbol: false, lineStyle: { width: 1, color: "#66b8ff" }, itemStyle: { color: "#66b8ff" } }]
+        ? [{ name: `${bench} (${a.base})`, type: "line", data: a.series.benchmark, showSymbol: false, lineStyle: { width: 1, color: PAL.link }, itemStyle: { color: PAL.link } }]
         : []),
     ],
   };

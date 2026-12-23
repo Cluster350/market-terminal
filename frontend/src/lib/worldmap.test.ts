@@ -38,7 +38,7 @@ describe("Weltkarte", () => {
 
   it("formatiert Werte und Farben je Kennzahl", () => {
     expect(formatMetric(METRIC_BY_KEY.eq_1d, 1.234)).toBe("+1,23 %");
-    expect(formatMetric(METRIC_BY_KEY.y10_1m, -12)).toBe("−12 bp".replace("−", "-"));
+    expect(formatMetric(METRIC_BY_KEY.y10_1m, -12)).toBe("−12 bp");
     expect(formatMetric(METRIC_BY_KEY.infl, null)).toBe("–");
     expect(toneOf(METRIC_BY_KEY.eq_1d, 1)).toBe("up");
     expect(toneOf(METRIC_BY_KEY.y10_1m, 10)).toBe("down"); // steigende Renditen rot

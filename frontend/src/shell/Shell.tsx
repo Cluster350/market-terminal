@@ -1,6 +1,7 @@
 // Kopfzeile, Laufband, Panel-Raster und Statusleiste.
 
 import { Component, Suspense, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { HOURS, hoursOpen, localTime } from "../lib/session";
 import { dataHealth, IS_STATIC } from "../lib/api";
 import { FN, FUNCTIONS, type FnCode } from "../lib/commands";
 import { displayTicker, fmt, fmtBp, fmtPct, fmtPrice, fmtTime, tone } from "../lib/format";
@@ -93,27 +94,22 @@ function ResetMenu() {
   );
 }
 
-const MARKETS: { label: string; tz: string; open: [number, number]; close: [number, number] }[] = [
-  { label: "NY", tz: "America/New_York", open: [9, 30], close: [16, 0] },
-  { label: "FFM", tz: "Europe/Berlin", open: [9, 0], close: [17, 30] },
-  { label: "LDN", tz: "Europe/London", open: [8, 0], close: [16, 30] },
-  { label: "TKY", tz: "Asia/Tokyo", open: [9, 0], close: [15, 0] },
+// Uhren aus der gemeinsamen Börsenzeiten-Tabelle (lib/session.ts)
+const MARKETS = [
+  { label: "NY", hours: HOURS.US },
+  { label: "FFM", hours: HOURS.XETRA },
+  { label: "LDN", hours: HOURS.LSE },
+  { label: "TKY", hours: HOURS.TSE },
 ];
-
-function localParts(now: number, tz: string): { hh: number; mm: number; wd: string } {
-  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", weekday: "short", hour12: false }).formatToParts(now);
-  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
-  return { hh: Number(get("hour")) % 24, mm: Number(get("minute")), wd: get("weekday") };
-}
 
 function Clocks() {
   const now = useNow(15_000);
   return (
     <div className="clocks" aria-label="Börsenuhren">
       {MARKETS.map((m) => {
-        const { hh, mm, wd } = localParts(now, m.tz);
-        const mins = hh * 60 + mm;
-        const open = !["Sat", "Sun"].includes(wd) && mins >= m.open[0] * 60 + m.open[1] && mins < m.close[0] * 60 + m.close[1];
+        const { mins } = localTime(now, m.hours.tz);
+        const hh = Math.floor(mins / 60), mm = mins % 60;
+        const open = hoursOpen(m.hours, now);
         return (
           <span key={m.label} className={open ? "clock-open" : ""} title={`${m.label}: ${open ? "Börse geöffnet" : "Börse geschlossen"} (Handelszeiten ohne Feiertage)`}>
             {m.label}
@@ -507,7 +503,24 @@ function AlertBadge() {
   );
 }
 
+/** Programmstand (frontend/public/BUILD-VERSION, z. B. „2026-12-23 Kongruenz“) – derselbe Text, den die Startdateien prüfen. */
+function useBuildVersion(): string | null {
+  const [v, setV] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch(`${import.meta.env.BASE_URL}BUILD-VERSION`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.text() : ""))
+      .then((t) => alive && setV(t.trim().slice(0, 80) || null))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return v;
+}
+
 export function StatusBar() {
+  const build = useBuildVersion();
   const status = useStatus();
   const health = useSyncExternalStore(dataHealth.subscribe, dataHealth.get);
   const now = useNow(10_000);
@@ -538,6 +551,11 @@ export function StatusBar() {
       <AlertBadge />
       <span className="right">
         <kbd>/</kbd> Befehl · <kbd>Alt</kbd>+<kbd>1–5</kbd> Seiten · <kbd>Alt</kbd>+<kbd>←→</kbd> Panel · <kbd>Alt</kbd>+<kbd>M</kbd> Max · <kbd>HELP</kbd>
+        {build && (
+          <span className="build-version" title="Programmstand">
+            {" "}· Stand {build}
+          </span>
+        )}
       </span>
     </footer>
   );
